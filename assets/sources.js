@@ -199,10 +199,9 @@ export const CLASSES = [
 ];
 
 export const CATEGORIES = [
-  { id: 'general', name: 'General', glyph: 'target', color: C.neutral, blurb: 'Weapons Stat, kinetic bonus and target rules' },
+  { id: 'general', name: 'General', glyph: 'target', color: C.neutral, blurb: 'Weapons Stat, kinetic bonus, weapon surges and target rules' },
   { id: 'debuffs', name: 'Global Debuffs', glyph: 'debuff', color: C.debuff, blurb: 'Weaken and other global damage debuffs' },
   { id: 'empowering', name: 'Empowering Buffs', glyph: 'empowering', color: C.empowering, blurb: 'Radiant, Well, Weapons of Light and allies' },
-  { id: 'surges', name: 'Weapon Surges', glyph: 'surge', color: C.surge, blurb: 'Armor, exotic and artifact surges' },
   { id: 'perks', name: 'Weapon Perks', glyph: 'weapon', color: C.perk, blurb: 'Damage-increasing weapon traits' },
   { id: 'origin', name: 'Origin Traits', glyph: 'trait', color: C.origin, blurb: 'Foundry, activity and destination traits' },
   { id: 'exotics', name: 'Exotics', glyph: 'exotic', color: C.exotic, blurb: 'Exotic armor and weapon damage intrinsics', facets: ['class'] },
@@ -312,6 +311,21 @@ export const SOURCES = [
     },
     targets: SHIELDS_ONLY,
     bonus: (state) => shieldType(state).bonus,
+  },
+  {
+    id: 'weapon-surge',
+    code: 'wsg',
+    cat: 'general',
+    name: 'Weapon Surge',
+    note: '1–3 armor mods; exotics grant x4',
+    info: 'Matching-element weapons gain 10% / 17% / 22% increased damage with 1 / 2 / 3 Armor Surge mods. Exotic and artifact sources can grant the x4 25% tier.',
+    detail: 'Armor mods, exotic surges and artifact surges share one slot: only the highest same-element surge applies. Activity Surge is separate and stacks. Exotic and artifact providers are listed in their own categories. Select an armor-mod tier or let an active source grant the surge.',
+    icon: pic('Weapon Surge'),
+    color: C.surge,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], labels: ['1 mod', '2 mods', '3 mods'], initial: 3, label: 'mods' },
+    group: 'surge',
+    bonus: (state) => surgeBonusFor(surgeTier(state)),
   },
 
   /* Weapon Perks */
@@ -450,8 +464,8 @@ export const SOURCES = [
     cat: 'perks',
     name: 'Redirection',
     note: 'Consume stacks vs tougher targets',
-    info: 'Hits on Rank-and-File build stacks. Hits on Elites, Minibosses, Champions, Bosses and vehicles consume up to 3 stacks, granting 33% increased damage per stack (up to 100%).',
-    detail: 'Enhanced: 50% per stack, up to 100% at 2 stacks. This card applies to Majors, Champions/Minibosses, Bosses and vehicles; it does not affect Minors or non-vehicle constructs.',
+    info: 'Hits on Rank-and-File build stacks. Hits on Majors, Champions/Minibosses, Bosses and vehicles consume up to 3 stacks for 33/66/100% increased damage (50% per stack enhanced, 100% at 2).',
+    detail: 'Applies to Majors, Champions/Minibosses, Bosses and vehicles only; Minors, shields and non-vehicle constructs take no bonus. Stacks are consumed even on immune hits and persist through stow.',
     icon: pic('Redirection'),
     color: C.perk,
     kind: 'stacks',
@@ -459,7 +473,7 @@ export const SOURCES = [
     targets: ['major', 'champion', 'boss', 'construct'],
     bonus: (state, count, target, enhanced) => {
       if (target === 'construct' && constructId(state) !== 'vehicle') return 0;
-      return Math.min(1, (enhanced ? 0.50 : 0.33) * Math.max(0, Math.min(3, Math.round(count))));
+      return Math.min(1, (enhanced ? 0.5 : 1 / 3) * Math.max(0, Math.min(3, Math.round(count))));
     },
   },
   {
@@ -1648,23 +1662,6 @@ export const SOURCES = [
     kind: 'toggle',
     group: 'empowering',
     bonus: pick(0.20),
-  },
-
-  /* Weapon Surges */
-  {
-    id: 'weapon-surge',
-    code: 'wsg',
-    cat: 'surges',
-    name: 'Weapon Surge',
-    note: '1–3 armor mods; exotics grant x4',
-    info: 'Matching-element weapons gain 10% / 17% / 22% increased damage with 1 / 2 / 3 Armor Surge mods. Exotic and artifact sources can grant the x4 25% tier.',
-    detail: 'Armor mods, exotic surges and artifact surges share one slot: only the highest same-element surge applies. Activity Surge is separate and stacks. Exotic and artifact providers are listed in their own categories. Select an armor-mod tier or let an active source grant the surge.',
-    icon: pic('Weapon Surge'),
-    color: C.surge,
-    kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['1 mod', '2 mods', '3 mods'], initial: 3, label: 'mods' },
-    group: 'surge',
-    bonus: (state) => surgeBonusFor(surgeTier(state)),
   },
 
   /* Artifact */

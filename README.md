@@ -8,7 +8,7 @@ A lightweight Destiny 2 PvE weapon damage increase calculator with accurate stac
 
 ## Features
 
-- **Damage sources:** General, Global Debuffs, Empowering Buffs, Weapon Surges, Weapon Perks, Origin Traits, Exotics, Artifact and World & Activity.
+- **Damage sources:** General, Global Debuffs, Empowering Buffs, Weapon Perks, Origin Traits, Exotics, Artifact and World & Activity.
 - **Six targets:** Bosses (default hero), Minors, Majors, Champions/Minibosses, Combatant Shields and Constructs & Vehicles.
 - **One-click target switching:** click a smaller target card to promote it to the hero; Boss stays the default.
 - **Enhanced by default:** a single Base / Enhanced switch changes every perk at once; Details lists both base and enhanced values. Source cards stay compact and show option labels without damage values.
@@ -16,7 +16,7 @@ A lightweight Destiny 2 PvE weapon damage increase calculator with accurate stac
 - **Shield and construct selects:** the shield element (Kinetic / non-matching / matching) and construct family drive the shield and construct totals.
 - **Stacking rules:** Global Debuffs, Empowering Buffs, Weapon Surges and Activity Surges keep only their strongest source; Armor Surges and Activity Surges multiply separately; Overcharge and Activity Surge never stack.
 - **Weaken:** one card selects the 15 % / 30 % / 35 % tier, or an active source grants it (Demoralize and Withering Gaze 15 %; Tractor Cannon, Felwinter's Helm, Fafnir and Moebius Tether 30 %; Deadfall Tether 35 %).
-- **Weapon Surges:** one card selects 1–3 armor surge mods; exotic and artifact sources such as Foetracer, Fr0st-EE5, Doom Fang Pauldron, Eternal Warrior, Mantle of Battle Harmony, Sanguine Alchemy, Ballidorse Wrathweavers, That Fresh Bullets Smell and Void Weapon Channeling grant higher tiers, including the x4 25 % tier.
+- **Weapon Surges (in General):** one card selects 1–3 armor surge mods; exotic and artifact sources such as Foetracer, Fr0st-EE5, Doom Fang Pauldron, Eternal Warrior, Mantle of Battle Harmony, Sanguine Alchemy, Ballidorse Wrathweavers, That Fresh Bullets Smell and Void Weapon Channeling grant higher tiers, including the x4 25 % tier.
 - **Exotics class filter:** the Exotics group has Hunter / Titan / Warlock facet filters like the DR calculator.
 - **Activity modifiers:** Full Throttle, Heavyweight, Shot Caller, Air Superiority, Slayer, Carousel of Pain and Focused Fire are modelled as separate multiplicative boons (Focused Fire's splash penalty is noted, not applied). Elemental Overdrive is its own buff, not a Weapon Surge.
 - **Expanding Abyss:** raises Weaken for Void damage (15→25 %, 30→35 %, 35→40 %); it does not affect Divinity.

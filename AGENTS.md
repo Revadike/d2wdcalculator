@@ -124,7 +124,7 @@ Each `SOURCES` entry is a plain object:
 - `id` — kebab-case, permanent (DOM ids, storage keys, state keys).
 - `code` — permanent 2–4 character share-link code. Never change or reuse one; missing or
   duplicate codes log a console warning at module load.
-- `cat` — must exist in `CATEGORIES`. Category order is General, Global Debuffs, Empowering Buffs, Weapon Surges, Weapon Perks, Origin Traits, Exotics, Artifact, World & Activity.
+- `cat` — must exist in `CATEGORIES`. Category order is General, Global Debuffs, Empowering Buffs, Weapon Perks, Origin Traits, Exotics, Artifact, World & Activity.
 - `name`, `note` (card subtitle), `info` (dialog body, PvE-only), `detail` (extra nuance).
 - `icon` (Bungie CDN URL via `pic()`) or `glyph` (must exist in `GLYPHS` in `app.js`;
   falls back to the weapon glyph), `color` from palette `C`.
@@ -268,8 +268,8 @@ strings and the README restate them.
   group; do not move them into the multiplicative weapon-perk bucket. Weaken providers
   (`weakenGrant`) have no group and no direct `bonus`.
 - Surge providers (`surgeGrant`) live in their source-type category (Exotics or Artifact),
-  not in the Weapon Surges group. The generic `weapon-surge` card is the only member of the
-  `surges` category and the `surge` group contributor.
+  not with the generic card. The generic `weapon-surge` card sits in the `general` category
+  and is the only `surge` group contributor.
 - The Exotics class filter uses `matchesGroupFacets`; active sources stay visible even when
   they do not match the selected class, so the total never hides a contributor.
 - Keep stack option labels free of damage percentages; `cleanLabel` strips them at render
