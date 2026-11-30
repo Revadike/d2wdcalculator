@@ -719,8 +719,9 @@ const openInfo = (id) => {
   document.getElementById('dialogTitle').textContent = source.name;
 
   const current = targetValue(source, count);
+  const cardTarget = TARGET_BY_ID[cardTargetId(source)];
   const activeLabel = source.kind === 'stat' ? 'always applied' : (isActive(source, state) ? 'active' : 'not active');
-  document.getElementById('dialogValue').innerHTML = `Value vs <strong>${esc(theTarget().name)}</strong>: <strong>${fmtPct(current)}</strong> · ${activeLabel}`;
+  document.getElementById('dialogValue').innerHTML = `Value vs <strong>${esc(cardTarget.name)}</strong>: <strong>${fmtPct(current)}</strong> · ${activeLabel}`;
   document.getElementById('dialogInfo').textContent = source.info ?? source.note ?? '';
   document.getElementById('dialogDetail').textContent = source.detail ?? '';
 
@@ -729,7 +730,7 @@ const openInfo = (id) => {
     const entry = values[target.id];
     const base = fmtPct(entry.base);
     const enhanced = fmtPct(entry.enhanced);
-    const selected = target.id === selectedTarget ? ' class="is-selected"' : '';
+    const selected = target.id === cardTarget.id ? ' class="is-selected"' : '';
     return `<tr${selected}><th scope="row">${esc(target.name)}</th><td>${base}</td><td>${enhanced}</td></tr>`;
   }).join('');
   document.getElementById('dialogTargets').innerHTML = `
