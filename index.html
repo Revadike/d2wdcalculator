@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weapon Damage Calculator</title>
+    <meta name="description" content="A user-friendly Destiny 2 PvE weapon damage increase calculator: stack perks, origin traits, debuffs, buffs and surges with live totals against minors, majors, champions, bosses, shields and constructs.">
+    <meta name="author" content="Revadike">
+    <meta name="theme-color" content="#07080d">
+    <meta name="color-scheme" content="dark light">
+    <link rel="canonical" href="https://revadike.github.io/d2wdcalculator/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="modulepreload" href="assets/sources.js">
+    <link rel="stylesheet" href="assets/styles.css">
+
+    <!-- Open Graph (Discord, Facebook, LinkedIn, Slack, …) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Destiny 2 Weapon Damage Calculator">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Destiny 2 Weapon Damage Calculator">
+    <meta property="og:description" content="Stack every source of PvE weapon damage increase and see exact totals for every combatant tier.">
+    <meta property="og:url" content="https://revadike.github.io/d2wdcalculator/">
+    <meta property="og:image" content="https://revadike.github.io/d2wdcalculator/assets/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase beside the title, with perks, traits and shareable builds.">
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Destiny 2 Weapon Damage Calculator">
+    <meta name="twitter:description" content="Stack every source of PvE weapon damage increase and see exact totals for every combatant tier.">
+    <meta name="twitter:image" content="https://revadike.github.io/d2wdcalculator/assets/og-image.png">
+    <meta name="twitter:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase beside the title, with perks, traits and shareable builds.">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Destiny 2 Weapon Damage Calculator",
+        "alternateName": "Weapon Damage Calculator",
+        "url": "https://revadike.github.io/d2wdcalculator/",
+        "description": "Stack every source of PvE weapon damage increase and see exact totals for every combatant tier.",
+        "image": "https://revadike.github.io/d2wdcalculator/assets/og-image.png",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Revadike", "url": "https://github.com/Revadike" }
+      }
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#sources">Skip to sources</a>
+
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.2" />
+              <circle cx="12" cy="12" r="2.4" />
+              <path d="M12 1.8v4.4M12 17.8v4.4M1.8 12h4.4M17.8 12h4.4" />
+            </svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__title">Weapon Damage Calculator</span>
+            <a class="brand__sub" href="https://github.com/Revadike" target="_blank" rel="noopener">By Revadike</a>
+          </span>
+        </div>
+
+        <nav class="topnav" aria-label="External links">
+          <a href="https://docs.google.com/spreadsheets/d/1i1KUwgVkd8qhwYj481gkV9sZNJQCE-C3Q-dpQutPCi4/edit" target="_blank" rel="noopener" title="Stacking Damage Buffs Guide by Court">Stacking guide</a>
+          <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener" class="topnav__hide-sm">Data Compendium</a>
+          <a href="https://github.com/Revadike/d2wdcalculator" target="_blank" rel="noopener" class="topnav__hide-sm">GitHub</a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to light theme" title="Switch theme">
+            <span class="icon-btn__glyph" data-theme-glyph></span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="results" aria-label="Results">
+        <div class="results__head">
+          <div>
+            <p class="results__eyebrow">PvE weapon damage</p>
+            <h2 class="results__title">Damage increase</h2>
+          </div>
+          <div class="valswitch" id="valueSwitch" role="group" aria-label="Perk values">
+            <button class="valswitch__btn" type="button" data-enhanced="false" aria-pressed="false">Base</button>
+            <button class="valswitch__btn" type="button" data-enhanced="true" aria-pressed="true">Enhanced ↑</button>
+          </div>
+        </div>
+
+        <div class="hero" id="hero">
+          <span class="hero__label" id="heroLabel">vs Bosses</span>
+          <strong class="hero__value" id="heroValue" aria-live="polite" aria-atomic="true">+0%</strong>
+          <div class="hero__meta">
+            <div class="hero__stat">
+              <span class="hero__stat-label">Damage multiplier</span>
+              <strong id="heroMult">×1.00</strong>
+            </div>
+            <div class="hero__stat">
+              <span class="hero__stat-label">Damage per 100</span>
+              <strong id="heroDamage">100</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="targets" id="targets"></div>
+
+        <div class="target-options">
+          <label class="target-option" for="shieldType">
+            <span>Shield element</span>
+            <select id="shieldType" class="select"></select>
+          </label>
+          <label class="target-option" for="constructType">
+            <span>Construct type</span>
+            <select id="constructType" class="select"></select>
+          </label>
+        </div>
+
+        <div class="results__actions">
+          <button id="copyLink" class="btn btn--primary" type="button">Copy link</button>
+          <button id="reset" class="btn" type="button">Reset</button>
+        </div>
+      </aside>
+
+      <section class="browser" id="sources" aria-labelledby="sourcesTitle">
+        <div class="browser__head">
+          <div>
+            <h2 id="sourcesTitle">Damage sources</h2>
+            <p class="browser__sub">PvE only. Toggle a source, pick its stacks and see the exact total for every combatant tier.</p>
+          </div>
+          <span class="pill pill--ghost" id="resultCount">0 sources</span>
+        </div>
+
+        <div class="toolbar">
+          <label class="search" for="search">
+            <span class="search__glyph" data-glyph="search" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="Search sources, notes or categories…" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="chips" id="chips" role="group" aria-label="Filter sources"></div>
+        </div>
+
+        <div class="list" id="list"></div>
+        <p class="empty" id="empty" hidden>No sources match that search.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__grid">
+        <section>
+          <h3>Credits</h3>
+          <p>
+            Built on the <a href="https://docs.google.com/spreadsheets/d/1i1KUwgVkd8qhwYj481gkV9sZNJQCE-C3Q-dpQutPCi4/edit" target="_blank" rel="noopener">Stacking Damage Buffs Guide</a>
+            by <strong>Court</strong>, with values from the community-run
+            <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener">Destiny Data Compendium</a>
+            and the <a href="https://owlsector.net" target="_blank" rel="noopener">Owl Sector</a> export.
+          </p>
+          <p>
+            Item and ability icons are loaded from bungie.net rather than bundled with the site.
+          </p>
+        </section>
+        <section>
+          <h3>How it stacks</h3>
+          <p>
+            Every active source becomes a damage multiplier <span class="mono">(1 + bonus)</span>
+            and they multiply: <span class="mono">∏ (1 + bonus) − 1</span>. That is why 25% × 25%
+            is 56.25%, not 50%.
+          </p>
+          <p>
+            Global Debuffs, Empowering Buffs, Weapon Surges and Activity Surges each keep only
+            their strongest source. Armor Surges and Activity Surges are separate and do stack.
+            Overcharge and Activity Surge never stack.
+          </p>
+        </section>
+        <section>
+          <h3>Targets</h3>
+          <p>
+            Bosses are the default view. Minors, Majors and Champions/Minibosses use the same
+            weapon perks but differ on Weapons Stat, Kinetic intrinsic, Vorpal, Redirection and
+            Deconstruct.
+          </p>
+          <p>
+            Enhanced values are shown by default; switch to Base to compare. Melee bonuses are
+            additive with each other, and explosive-payload/explosive-damage nuances are noted
+            on each card.
+          </p>
+        </section>
+      </div>
+      <p class="footer__fine">
+        Unofficial fan tool, not affiliated with Bungie. Destiny and its icons belong to Bungie.
+        <a href="https://github.com/Revadike/d2wdcalculator" target="_blank" rel="noopener">Source on GitHub</a>.
+      </p>
+    </footer>
+
+    <dialog id="infoDialog" class="dialog" aria-labelledby="dialogTitle">
+      <form method="dialog" class="dialog__close-form">
+        <button class="icon-btn dialog__close" value="close" aria-label="Close dialog">
+          <span aria-hidden="true">×</span>
+        </button>
+      </form>
+      <div class="dialog__head">
+        <span class="dialog__icon" id="dialogIcon" aria-hidden="true"></span>
+        <div>
+          <p class="dialog__cat" id="dialogCat"></p>
+          <h2 id="dialogTitle"></h2>
+        </div>
+      </div>
+      <p class="dialog__value" id="dialogValue"></p>
+      <p class="dialog__info" id="dialogInfo"></p>
+      <p class="dialog__detail" id="dialogDetail"></p>
+      <div class="dialog__targets" id="dialogTargets"></div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <noscript>
+      <p class="noscript">This calculator needs JavaScript enabled.</p>
+    </noscript>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "d2wdcalculator",
+  "private": true,
+  "type": "module",
+  "description": "Static Destiny 2 PvE weapon damage increase calculator"
+}
