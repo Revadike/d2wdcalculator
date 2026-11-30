@@ -709,7 +709,8 @@ export const SOURCES = [
     targets: BOSSISH,
     bonus: (state, _count, target) => {
       if (target === 'construct' && constructId(state) !== 'vehicle') return 0;
-      return [0.20, 0.15, 0.10][Number(state[modeKeyFor('vorpal-weapon')]) || 0];
+      const mode = Math.max(0, Math.min(2, Math.round(Number(state[modeKeyFor('vorpal-weapon')]) || 0)));
+      return [0.20, 0.15, 0.10][mode];
     },
   },
   {
@@ -1768,7 +1769,10 @@ export const SOURCES = [
     color: C.amp,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['legendary', 'exotic', 'microcosm'], labels: ['Legendary (+50%)', 'Exotic (+35%)', 'Microcosm (+20%)'], initial: 0 },
-    bonus: (state) => [0.50, 0.35, 0.20][Number(state[modeKeyFor('harsh-refraction')]) || 0],
+    bonus: (state) => {
+      const mode = Math.max(0, Math.min(2, Math.round(Number(state[modeKeyFor('harsh-refraction')]) || 0)));
+      return [0.50, 0.35, 0.20][mode];
+    },
   },
   {
     id: 'snipers-mediation',
