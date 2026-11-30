@@ -231,7 +231,7 @@ export const SOURCES = [
     name: 'Weapons Stat',
     note: 'Character stat weapon damage bonus',
     info: 'Weapons Stat adds weapon damage against combatants. Primary/Special weapons gain +0.15% per point, Heavy weapons +0.10% per point. Points 0–100 apply to Minors and Majors; points 101–200 apply to Bosses and, per this calculator, Champions/Minibosses.',
-    detail: 'At 200 stat a Primary/Special weapon has +15% against bosses and +0% against minors/majors beyond the first 100 points. Shields and constructs use the boss formula here. Numbers are approximations for mixed-rank targets.',
+    detail: 'At 200 stat a Primary/Special weapon has +15% against bosses; the first 100 points already give +15% against minors/majors, and the second 100 add nothing there. Shields and constructs use the boss formula here. Numbers are approximations for mixed-rank targets.',
     glyph: 'target',
     color: C.neutral,
     kind: 'stat',
