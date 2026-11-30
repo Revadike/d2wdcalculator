@@ -85,6 +85,12 @@ export const PIC = {
   'Crossing Over': icon('864b117b673162efe764921b13399b52.png'),
   Weaken: icon('793b0ba05e19f6e8cca31859cd1c3d14.png'),
   Demoralize: icon('8cabe60ab649baa54f0f50a59034155d.png'),
+  'Withering Gaze': icon('ff3a789b729978880907dc5dc08b3793.png'),
+  Divinity: icon('c6aa03536fd68b5fca5ad6b83ea0cf1e.jpg'),
+  Fafnir: icon('b91b241c65b5743e4ac89ba77fda551b.jpg'),
+  'Moebius Tether': icon('986e8f2dd0699371d605a331bb63742a.png'),
+  'Deadfall Tether': icon('61feac4f1271ba6cecc29cc50e20ab5a.png'),
+  'Expanding Abyss': icon('f2a75f5858c1e49244972e97362d5c80.png'),
   Radiant: icon('a548069d59fa0bbf671da9e8ce31728e.png'),
   'Empowering Rift': icon('9b08ff451b1b63c88096bc32698c62a0.jpg'),
   'Well of Radiance': icon('a4647b0aac6c44819a83165fcff9e675.png'),
@@ -1293,104 +1299,140 @@ export const SOURCES = [
 
   /* Global Debuffs */
   {
-    id: 'weaken-standard',
+    id: 'weaken',
     code: 'wk',
     cat: 'debuffs',
     name: 'Weaken',
-    note: 'Standard 15% Weaken',
-    info: 'A Void Weaken debuff makes the target take 15% more damage from all sources.',
-    detail: 'All Global Debuffs share one slot: only the strongest applies. Weaken does not stack with other Weaken sources.',
+    note: '15% / 30% / 35% · strongest applies',
+    info: 'A Weakened target takes 15%, 30% or 35% more damage from all sources.',
+    detail: 'Select a tier or let an active source grant it: Demoralize and Withering Gaze grant 15%; Tractor Cannon, Felwinter\'s Helm, Fafnir and Moebius Tether grant 30%; Deadfall Tether grants 35%. Expanding Abyss raises the Weaken value for Void damage. Only the strongest Global Debuff applies.',
     icon: pic('Weaken'),
-    color: C.debuff,
-    kind: 'toggle',
-    group: 'weaken',
-    bonus: pick(0.15),
-  },
-  {
-    id: 'weaken-powerful',
-    code: 'wkp',
-    cat: 'debuffs',
-    name: 'Powerful Weaken',
-    note: '30% Weaken sources',
-    info: 'Tractor Cannon, Felwinter\'s Helm and Fafnir apply a 30% Weaken debuff.',
-    detail: 'Overrides standard 15% Weaken. Only the strongest Global Debuff counts.',
-    icon: pic('Tractor Cannon'),
-    color: C.debuff,
-    kind: 'toggle',
-    group: 'weaken',
-    bonus: pick(0.30),
-  },
-  {
-    id: 'deadfall-tether',
-    code: 'dt',
-    cat: 'debuffs',
-    name: 'Deadfall Tether',
-    note: '35% Weaken, overrides others',
-    info: 'Deadfall Tether applies a 35% Weaken that overrides all other Weaken sources.',
-    detail: 'Cannot be extended by other Weakens. Moebius Tether is 30%.',
-    icon: pic('Weaken'),
-    color: C.debuff,
-    kind: 'toggle',
-    group: 'weaken',
-    bonus: pick(0.35),
-  },
-  {
-    id: 'divinity',
-    code: 'div',
-    cat: 'debuffs',
-    name: 'Divinity',
-    note: '15% debuff and precision cage',
-    info: 'Divinity applies a 15% damage debuff to the target and creates a precision cage.',
-    detail: 'Overrides Particle Reconstruction. Cannot be extended by other Weakens.',
-    icon: pic('Weaken'),
-    color: C.debuff,
-    kind: 'toggle',
-    group: 'weaken',
-    bonus: pick(0.15),
-  },
-  {
-    id: 'felwinters-helm',
-    code: 'fh',
-    cat: 'debuffs',
-    name: "Felwinter's Helm",
-    note: '30% Weaken burst',
-    info: 'Powered melee kills or finishers apply a 30% Weaken burst.',
-    detail: 'Duration scales with combatant rank. Can be extended by other Weaken sources.',
-    icon: pic("Felwinter's Helm"),
-    color: C.debuff,
-    kind: 'toggle',
-    group: 'weaken',
-    bonus: pick(0.30),
-  },
-  {
-    id: 'particle-reconstruction',
-    code: 'pr',
-    cat: 'debuffs',
-    name: 'Particle Reconstruction',
-    note: 'Stacking Fusion/LFR debuff',
-    info: 'Fusion and Linear Fusion damage applies a stacking debuff: 5% / 10.3% / 15.8% / 21.6% / 27.6% at x1–x5.',
-    detail: 'Overridden by 30% Weakens and by Divinity. Only the strongest Global Debuff counts.',
-    icon: pic('Particle Reconstruction'),
     color: C.debuff,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (5%)', 'x2 (10.3%)', 'x3 (15.8%)', 'x4 (21.6%)', 'x5 (27.6%)'], initial: 5 },
-    group: 'weaken',
-    blockedBy: ['divinity', 'weaken-powerful', 'deadfall-tether', 'felwinters-helm'],
-    bonus: stackPick([0.05, 0.103, 0.158, 0.216, 0.276]),
+    stacks: { options: [15, 30, 35], labels: ['15%', '30%', '35%'], initial: 15 },
+    group: 'global',
+    bonus: (state) => expandedWeaken(state) / 100,
   },
   {
     id: 'demoralize',
     code: 'dem',
     cat: 'debuffs',
     name: 'Demoralize',
-    note: 'Void weapon perk: applies Weaken',
-    info: 'Precision kills cause a Void burst that applies 15% Weaken to enemies within 7 metres.',
-    detail: 'This is a Global Debuff, so it does not stack with other Weaken; only the strongest applies.',
+    note: 'Void weapon perk',
+    info: 'Precision kills create a Void burst that applies 15% Weaken to enemies within 7 metres for 6 seconds.',
+    detail: 'This source grants Weaken; the Weaken card applies the damage increase. Only the strongest Global Debuff applies.',
     icon: pic('Demoralize'),
     color: C.debuff,
     kind: 'toggle',
-    group: 'weaken',
-    bonus: pick(0.15),
+    weakenGrant: 15,
+  },
+  {
+    id: 'withering-gaze',
+    code: 'wg',
+    cat: 'debuffs',
+    name: 'Withering Gaze',
+    note: 'Void weapon perk',
+    info: 'Aiming down sights for 1.4 seconds without firing loads a shot that applies 15% Weaken for 6 seconds.',
+    detail: 'This source grants Weaken; the Weaken card applies the damage increase. Only the strongest Global Debuff applies.',
+    icon: pic('Withering Gaze'),
+    color: C.debuff,
+    kind: 'toggle',
+    weakenGrant: 15,
+  },
+  {
+    id: 'tractor-cannon',
+    code: 'tc',
+    cat: 'debuffs',
+    name: 'Tractor Cannon',
+    note: 'Heavy Shotgun',
+    info: 'Damage hits apply a 30% Weaken for 10 seconds and Suppress the target.',
+    detail: 'This source grants Weaken; the Weaken card applies the damage increase. Its duration can be refreshed by itself or extended by any Weaken effect.',
+    icon: pic('Tractor Cannon'),
+    color: C.debuff,
+    kind: 'toggle',
+    weakenGrant: 30,
+  },
+  {
+    id: 'felwinters-helm',
+    code: 'fh',
+    cat: 'debuffs',
+    name: "Felwinter's Helm",
+    note: 'Kill burst',
+    info: 'Powered melee and finisher kills create a burst that applies 30% Weaken. Powered melee hits apply a 15% Weaken instead.',
+    detail: 'This source grants the 30% kill burst; the generic Weaken card can model the 15% hit. Only the strongest Global Debuff applies.',
+    icon: pic("Felwinter's Helm"),
+    color: C.debuff,
+    kind: 'toggle',
+    weakenGrant: 30,
+  },
+  {
+    id: 'fafnir',
+    code: 'faf',
+    cat: 'debuffs',
+    name: 'Fafnir',
+    note: 'Linear Fusion',
+    info: 'While Quantum Nova is active, hits apply a 30% Weaken for 5 seconds.',
+    detail: 'Quantum Nova consumes reserve ammo; its duration scales with the ammo consumed. This source grants Weaken; the Weaken card applies the damage increase.',
+    icon: pic('Fafnir'),
+    color: C.debuff,
+    kind: 'toggle',
+    weakenGrant: 30,
+  },
+  {
+    id: 'moebius-tether',
+    code: 'moe',
+    cat: 'debuffs',
+    name: 'Moebius Tether',
+    note: 'Void Hunter Super',
+    info: 'Moebius Quiver anchors apply a 30% Weaken on connect.',
+    detail: 'Overrides other Weakens and cannot be extended by them. Deadfall Tether is the stronger 35% version.',
+    icon: pic('Moebius Tether'),
+    color: C.debuff,
+    kind: 'toggle',
+    weakenGrant: 30,
+  },
+  {
+    id: 'deadfall-tether',
+    code: 'dt',
+    cat: 'debuffs',
+    name: 'Deadfall Tether',
+    note: 'Void Hunter Super',
+    info: 'Deadfall anchors apply a 35% Weaken on connect.',
+    detail: 'Overrides all other Weaken sources and cannot be extended by them. Moebius Tether is the 30% version.',
+    icon: pic('Deadfall Tether'),
+    color: C.debuff,
+    kind: 'toggle',
+    weakenGrant: 35,
+  },
+  {
+    id: 'divinity',
+    code: 'div',
+    cat: 'debuffs',
+    name: 'Divinity',
+    note: 'Vex Cage · not Weaken',
+    info: 'Targets inside the Vex Cage take 15% more damage from all sources; Divinity\'s own damage gets 30%. This is a Vex Cage debuff, not a Weaken.',
+    detail: 'Unaffected by Expanding Abyss and cannot be extended by Weaken sources. Overrides Particle Reconstruction. Shares the Global Debuff slot, so only the strongest applies.',
+    icon: pic('Divinity'),
+    color: C.debuff,
+    kind: 'toggle',
+    group: 'global',
+    mode: { key: 'cage', options: ['all', 'divinity'], labels: ['All sources (15%)', 'Divinity itself (30%)'], initial: 0 },
+    bonus: (state) => (Number(state[modeKeyFor('divinity')]) === 1 ? 0.30 : 0.15),
+  },
+  {
+    id: 'particle-reconstruction',
+    code: 'pr',
+    cat: 'debuffs',
+    name: 'Particle Reconstruction',
+    note: 'Fusion/LFR stacking debuff',
+    info: 'Fusion and Linear Fusion damage applies a stacking debuff: 5% / 10.3% / 15.8% / 21.6% / 27.6% at x1–x5.',
+    detail: 'Overridden by any 30% or 35% Weaken and by Divinity. Only the strongest Global Debuff counts.',
+    icon: pic('Particle Reconstruction'),
+    color: C.debuff,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (5%)', 'x2 (10.3%)', 'x3 (15.8%)', 'x4 (21.6%)', 'x5 (27.6%)'], initial: 5 },
+    group: 'global',
+    bonus: stackPick([0.05, 0.103, 0.158, 0.216, 0.276]),
   },
 
   /* Empowering Buffs */
@@ -1775,6 +1817,20 @@ export const SOURCES = [
     },
   },
   {
+    id: 'expanding-abyss',
+    code: 'ea',
+    cat: 'amplification',
+    name: 'Expanding Abyss',
+    note: 'Void damage vs Weakened targets',
+    info: 'Void damage treats a Weakened target as if the Weaken were stronger: 15% becomes 25%, 30% becomes 35%, and 35% becomes 40%.',
+    detail: 'Artifact perk (Hunter\'s Journal). Void damage only. Does not affect Divinity, which is its own Vex Cage debuff. If another Global Debuff is already stronger, there is no extra gain.',
+    icon: pic('Expanding Abyss'),
+    color: C.amp,
+    kind: 'toggle',
+    modifierOnly: true,
+    bonus: (state) => expandingAbyssGain(state),
+  },
+  {
     id: 'snipers-mediation',
     code: 'sm',
     cat: 'amplification',
@@ -1951,7 +2007,7 @@ export const SOURCE_BY_ID = Object.fromEntries(SOURCES.map((source) => [source.i
 
 /* State helpers */
 
-const MODE_GROUP = new Set(['weaken', 'empowering', 'surge', 'activity']);
+const MODE_GROUP = new Set(['global', 'empowering', 'surge', 'activity']);
 
 const modeKeyFor = (id) => `__mode:${id}`;
 
@@ -1979,23 +2035,94 @@ export const modeLabel = (state, source) => {
   return source.mode.labels?.[index] ?? source.mode.options[index] ?? '';
 };
 
+const weakeningSource = SOURCE_BY_ID['expanding-abyss'];
+const divinitySource = SOURCE_BY_ID.divinity;
+const particleSource = SOURCE_BY_ID['particle-reconstruction'];
+
+/** Highest raw Weaken tier available: the manual card or any active Weaken source. */
+export const weakenTier = (state) => {
+  if (!state) return 0;
+  let tier = stacksIn(state, 'weaken');
+  for (const source of SOURCES) {
+    if (!source.weakenGrant || !isActive(source, state)) continue;
+    tier = Math.max(tier, source.weakenGrant);
+  }
+  return tier;
+};
+
+/** The active source granting the strongest Weaken, if any. */
+export const highestWeakenProvider = (state) => {
+  let best = null;
+  for (const source of SOURCES) {
+    if (!source.weakenGrant || !isActive(source, state)) continue;
+    if (!best || source.weakenGrant > best.tier) best = { source, tier: source.weakenGrant };
+  }
+  return best;
+};
+
+/** Weaken tier after Expanding Abyss raises it for Void damage. */
+export const expandedWeaken = (state) => {
+  const tier = weakenTier(state);
+  if (!tier) return 0;
+  if (!weakeningSource || !isActive(weakeningSource, state)) return tier;
+  return tier === 15 ? 25 : tier === 30 ? 35 : tier === 35 ? 40 : tier;
+};
+
+const particleBlocked = (state) => Boolean(
+  (divinitySource && isActive(divinitySource, state)) || weakenTier(state) >= 30,
+);
+
+/** The strongest Global Debuff percentage, allowing a hypothetical Weaken tier. */
+const globalDebuffTier = (state, weakenOverride) => {
+  let tier = weakenOverride;
+  if (divinitySource && isActive(divinitySource, state)) {
+    tier = Math.max(tier, valueAt(divinitySource, state, 0, 'boss') * 100);
+  }
+  if (particleSource && isActive(particleSource, state) && !particleBlocked(state)) {
+    tier = Math.max(tier, valueAt(particleSource, state, stacksIn(state, 'particle-reconstruction'), 'boss') * 100);
+  }
+  return tier;
+};
+
+/** Extra multiplier Expanding Abyss adds on top of the Global Debuff slot. */
+export const expandingAbyssGain = (state) => {
+  if (!state || !weakeningSource || !isActive(weakeningSource, state)) return 0;
+  const raw = weakenTier(state);
+  const expanded = expandedWeaken(state);
+  if (!raw || expanded <= raw) return 0;
+  const before = globalDebuffTier(state, raw);
+  const after = globalDebuffTier(state, expanded);
+  if (after <= before) return 0;
+  return (1 + after / 100) / (1 + before / 100) - 1;
+};
+
 export const isActive = (source, state) => {
   if (!state) return false;
+  if (source.id === 'weaken') return weakenTier(state) > 0;
   if (source.kind === 'stat') return true;
   const value = state[stateKey(source)];
   if (source.kind === 'stacks') return stacksIn(state, stateKey(source)) > 0;
   return Boolean(value);
 };
 
-/** Sources suppressed by another active source (Divinity overrides Particle Reconstruction). */
-export const isBlocked = (source, state) => Boolean(
-  source.blockedBy?.some((id) => isActive(SOURCE_BY_ID[id], state)),
-);
+/** Sources suppressed by another active source (Divinity and strong Weakens override Particle Reconstruction). */
+export const isBlocked = (source, state) => {
+  if (source.id === 'particle-reconstruction') return particleBlocked(state);
+  return Boolean(source.blockedBy?.some((id) => isActive(SOURCE_BY_ID[id], state)));
+};
 
 /** The active source that suppresses this one, if any. */
 export const blockerOf = (source, state) => {
   if (!isBlocked(source, state)) return null;
-  const id = source.blockedBy.find((key) => isActive(SOURCE_BY_ID[key], state));
+  if (source.id === 'particle-reconstruction') {
+    const tier = weakenTier(state);
+    if (tier >= 30) {
+      const provider = highestWeakenProvider(state);
+      return provider && provider.tier === tier ? provider.source : SOURCE_BY_ID.weaken;
+    }
+    return divinitySource && isActive(divinitySource, state) ? divinitySource : null;
+  }
+  const id = source.blockedBy?.find((key) => isActive(SOURCE_BY_ID[key], state));
   return id ? SOURCE_BY_ID[id] : null;
 };
 
@@ -2123,6 +2250,7 @@ export const compute = (state) => {
 
     for (const source of SOURCES) {
       if (!isActive(source, state) || isBlocked(source, state)) continue;
+      if (source.modifierOnly) continue;
       const bonus = valueAt(source, state, countFor(source, state), target.id);
       if (bonus <= 0) continue;
 
@@ -2253,6 +2381,7 @@ export const decodeShare = (token) => {
     if (code === '__e') { state.__enhanced = rawValue !== '0'; matched += 1; continue; }
     if (code === '__s') { state.__shield = Number(rawValue) || 0; matched += 1; continue; }
     if (code === '__c') { state.__construct = Number(rawValue) || 0; matched += 1; continue; }
+    if (code === 'wkp') { state.weaken = 30; matched += 1; continue; }
     const source = CODE_TO_SOURCE.get(code);
     if (!source) continue;
     matched += 1;

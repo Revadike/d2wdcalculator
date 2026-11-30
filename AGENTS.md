@@ -32,7 +32,7 @@ There is no framework, bundler, package dependency or runtime build step:
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke: "120 sources | boss 0"
+# Whole-model smoke: "124 sources | boss 0"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | boss',r.perTarget.boss.increase)})"
 
 # Infographic Example 1: 3.27833984375 (+327.8%, ×4.28)
@@ -44,10 +44,16 @@ node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),'vorpal
 # Weapons Stat 200: "0.15 0.15 0.15" (minors, bosses, champions)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),'weapons-stat':200};console.log(m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'minor'),m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'boss'),m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'champion'))})"
 
+# Weaken + Expanding Abyss: "0.25 0.35 0.4"
+node -e "import('./assets/sources.js').then(m=>{for (const tier of [15,30,35]) {const s={...m.defaults(),weaken:tier,'expanding-abyss':true};console.log(m.compute(s).perTarget.boss.increase)}})"
+
+# Global Debuff overrides: "0.15 0.276 0.35"
+node -e "import('./assets/sources.js').then(m=>{const base={...m.defaults(),'particle-reconstruction':5};const a={...base,divinity:true};const b={...base,weaken:15};const c={...base,weaken:30,'expanding-abyss':true};console.log(m.compute(a).perTarget.boss.increase,m.compute(b).perTarget.boss.increase,m.compute(c).perTarget.boss.increase)})"
+
 # Share-codec round trip (prints the token and the restored boss total)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),__enhanced:false,__shield:2,__construct:2,'weapons-stat':150,'vorpal-weapon':true};s[m.modeKey(m.SOURCE_BY_ID['vorpal-weapon'])]=1;const t=m.encodeShare(s);const b=m.decodeShare(t);console.log(t,b['vorpal-weapon'],b.__shield,b.__construct,m.compute(b).perTarget.boss.increase.toFixed(3))})"
 
-# Source well-formedness: "ok 120" (id, code, colour, icon|glyph, category, kind)
+# Source well-formedness: "ok 124" (id, code, colour, icon|glyph, category, kind)
 node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(s.id&&s.code&&s.name&&m.CATEGORY_BY_ID[s.cat]&&['toggle','stacks','stat'].includes(s.kind)&&(s.icon||s.glyph)));console.log(bad.length?'BAD '+bad.map(s=>s.id):'ok '+m.SOURCES.length)})"
 ```
 
@@ -131,8 +137,14 @@ Each `SOURCES` entry is a plain object:
   `ALL`/`RANKS`/`NO_BOSS`/`BOSSISH`/`SHIELDS_ONLY`/`CONSTRUCTS_ONLY` helpers.
 - `group` — stacking bucket:
   - default = multiplicative,
-  - `weaken` / `empowering` / `surge` / `activity` = highest-only,
+  - `global` / `empowering` / `surge` / `activity` = highest-only,
   - `melee` = additive with other melee bonuses.
+- `weakenGrant` — a source that grants Weaken instead of contributing damage directly
+  (`15`, `30` or `35`). Its card shows `Weaken N%`; the generic `weaken` card applies the
+  bonus. Use `weakenTier`, `highestWeakenProvider`, `expandedWeaken` and
+  `expandingAbyssGain` from the module.
+- `modifierOnly: true` — the source displays a value but is skipped by `compute()`
+  (`expanding-abyss`). Its `bonus` is for the card/dialog only.
 - `bossScale` — final multiplier applied to this source on Bosses (Lucky Pants and
   Peacekeepers use `0.67`).
 - `bonus(state, count, target, enhanced)` → fraction (`0.25`, not `25`). `count` is the
@@ -149,9 +161,17 @@ strings and the README restate them.
 
 - `totalIncrease(target) = ∏(1 + bonus) − 1`; `compute()` returns both the increase and the
   multiplier for every target.
-- Groups `weaken`, `empowering`, `surge`, `activity`: only the strongest active source in
+- Groups `global`, `empowering`, `surge`, `activity`: only the strongest active source in
   the group counts per target. Weaker cards show `Superseded by X` (or `Only the strongest
   in this group counts` when equal).
+- **Global Debuffs:** the generic `weaken` card contributes the manual tier or the highest
+  active `weakenGrant` (15/30/35). Divinity is a separate Vex Cage debuff (15% for all
+  sources, 30% for Divinity itself), not Weaken. Particle Reconstruction is 5–27.6% but is
+  removed when Divinity or any 30%+ raw Weaken is active; a 15% Weaken does not block it.
+- **Expanding Abyss:** `modifierOnly`; with it active, Weaken is raised for Void damage
+  (15→25, 30→35, 35→40) and the generic Weaken card contributes the raised tier. It never
+  affects Divinity. The card displays `raw→expanded` and the chip reports when another
+  Global Debuff is already stronger.
 - Armor/Exotic/Artifact surges share one `surge` bucket; **Activity Surge is a separate
   bucket** and stacks with it. Overcharge shares the `activity` bucket with Activity Surge.
 - `melee` bonuses add together, then multiply with the rest.
@@ -231,7 +251,10 @@ strings and the README restate them.
   wholesale. `docs/` is never loaded by the site.
 - `Weapons Stat` uses the boss formula for Champions/Minibosses by design; the stacking
   infographic names only Boss combatants. Keep the note in `info`/`detail` accurate.
-- `Particle Reconstruction`, `Demoralize` and the Weaken cards are in the `weaken` group;
-  do not move them into the multiplicative weapon-perk bucket.
+- The generic `weaken` card, `divinity` and `particle-reconstruction` are in the `global`
+  group; do not move them into the multiplicative weapon-perk bucket. Weaken providers
+  (`weakenGrant`) have no group and no direct `bonus`.
+- Do not add a `blockedBy` list to `particle-reconstruction`: its override depends on the
+  raw Weaken tier (>=30) and Divinity, so `isBlocked`/`blockerOf` special-case it.
 - The Results panel is intentionally a hero + cards, not a gauge: damage increase has no
   upper bound.

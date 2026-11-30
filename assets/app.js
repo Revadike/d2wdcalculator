@@ -22,9 +22,12 @@ import {
   valuesFor,
   appliesTo,
   groupLeader,
-  isBlocked,
   blockerOf,
   stacksIn,
+  weakenTier,
+  expandedWeaken,
+  highestWeakenProvider,
+  expandingAbyssGain,
   stateKey,
   modeKey,
   modeIndex,
@@ -195,14 +198,20 @@ const cardActive = (source) => (source.kind === 'stat'
 const displayCount = (source) => {
   const key = stateKey(source);
   if (source.kind === 'stat') return Number(state[key] ?? source.stat.initial);
+  if (source.id === 'weaken') return weakenTier(state);
   if (source.kind !== 'stacks') return 0;
   if (isActive(source, state)) return stacksIn(state, key);
   const remembered = memory[source.id];
   return typeof remembered === 'number' ? remembered : source.stacks.initial;
 };
 
+const weakenFloor = () => highestWeakenProvider(state)?.tier ?? 0;
+
+const optionDisabled = (source, option) => source.id === 'weaken' && option < weakenFloor();
+
 const stackLabel = (source) => {
   if (source.kind === 'stat') return source.stat.input.label;
+  if (source.id === 'weaken') return 'Weaken';
   if (source.stacks.input) return source.stacks.input.label;
   return 'Stacks';
 };
@@ -220,6 +229,7 @@ const modeLabelFor = (source) => {
     weapon: 'Weapon',
     type: 'Type',
     weight: 'Weapon weight',
+    cage: 'Cage',
   }[source.mode.key] ?? 'Mode';
 };
 
@@ -459,6 +469,37 @@ const interactionChip = (source) => {
   const target = theTarget();
   const only = source.targets ?? [];
   if (only.length === 1) return `${esc(TARGET_BY_ID[only[0]].name)} only`;
+
+  if (source.weakenGrant) {
+    const tier = weakenTier(state);
+    if (tier > source.weakenGrant) {
+      const top = highestWeakenProvider(state);
+      const name = top && top.tier === tier ? top.source.name : 'Manual Weaken';
+      return `Overridden by <strong>${esc(name)} ${tier}%</strong>`;
+    }
+    return `Grants <strong>Weaken ${source.weakenGrant}%</strong>`;
+  }
+
+  if (source.id === 'weaken') {
+    const raw = weakenTier(state);
+    const expanded = expandedWeaken(state);
+    const manual = stacksIn(state, 'weaken');
+    const provider = highestWeakenProvider(state);
+    const granted = provider && provider.tier === raw && raw > manual
+      ? `Granted by <strong>${esc(provider.source.name)}</strong>`
+      : `Manual <strong>Weaken ${manual}%</strong>`;
+    const leader = groupLeader(state, source, target.id);
+    if (leader) return `Weaken ${raw}% · Superseded by <strong>${esc(leader.source.name)}</strong>`;
+    if (expanded > raw) return `${granted} · Void <strong>${expanded}%</strong>`;
+    return granted;
+  }
+
+  if (source.id === 'expanding-abyss') {
+    if (weakenTier(state) === 0) return 'Requires Weaken';
+    if (expandingAbyssGain(state) <= 0) return 'No gain over the active Global Debuff';
+    return 'Void damage only';
+  }
+
   const leader = groupLeader(state, source, target.id);
   if (leader) {
     return leader.bonus > targetValue(source)
@@ -480,12 +521,22 @@ const updateCard = (source) => {
   const active = cardActive(source);
   const count = displayCount(source);
   const value = targetValue(source, count);
+  const grant = source.weakenGrant;
 
   ref.el.classList.toggle('is-active', active);
-  ref.el.classList.toggle('is-zero', value <= 0);
+  ref.el.classList.toggle('is-zero', !grant && source.id !== 'expanding-abyss' && value <= 0);
   if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
-  ref.value.textContent = fmtPct(value);
+  if (grant) {
+    ref.value.textContent = `Weaken ${grant}%`;
+  } else if (source.id === 'expanding-abyss') {
+    const raw = weakenTier(state);
+    const expanded = expandedWeaken(state);
+    ref.value.textContent = !active ? '—' : !raw ? 'Requires Weaken' : expanded > raw ? `${raw}→${expanded}%` : 'No gain';
+  } else {
+    ref.value.textContent = fmtPct(value);
+  }
+  ref.value.classList.toggle('is-grant', Boolean(grant) || source.id === 'expanding-abyss');
   ref.enh.hidden = !(state.__enhanced && enhancedDiffers(source));
 
   if (ref.number) ref.number.value = String(count);
@@ -499,6 +550,9 @@ const updateCard = (source) => {
   ref.segButtons.forEach((button) => {
     const option = Number(button.getAttribute('data-n'));
     button.setAttribute('aria-pressed', option === count ? 'true' : 'false');
+    button.disabled = optionDisabled(source, option);
+    if (button.disabled) button.title = `An active source grants Weaken ${weakenFloor()}%`;
+    else button.removeAttribute('title');
   });
 
   const chip = interactionChip(source);
@@ -635,6 +689,10 @@ const toast = (message) => {
 
 const toggleSource = (source) => {
   if (source.kind === 'stat') return;
+  if (source.id === 'weaken' && highestWeakenProvider(state)) {
+    toast('Weaken is granted by an active source');
+    return;
+  }
   if (isActive(source, state)) {
     memory[source.id] = displayCount(source);
     state[stateKey(source)] = source.kind === 'stacks' ? 0 : false;
@@ -654,10 +712,12 @@ const toggleSource = (source) => {
 };
 
 const setStack = (source, value) => {
-  if (value === 0) state[stateKey(source)] = 0;
+  let next = value;
+  if (source.id === 'weaken' && next > 0) next = Math.max(next, weakenFloor());
+  if (next === 0) state[stateKey(source)] = 0;
   else {
-    state[stateKey(source)] = value;
-    memory[source.id] = value;
+    state[stateKey(source)] = next;
+    memory[source.id] = next;
   }
   updateAll();
 };
@@ -721,23 +781,39 @@ const openInfo = (id) => {
   const current = targetValue(source, count);
   const cardTarget = TARGET_BY_ID[cardTargetId(source)];
   const activeLabel = source.kind === 'stat' ? 'always applied' : (isActive(source, state) ? 'active' : 'not active');
-  document.getElementById('dialogValue').innerHTML = `Value vs <strong>${esc(cardTarget.name)}</strong>: <strong>${fmtPct(current)}</strong> · ${activeLabel}`;
+  if (source.weakenGrant) {
+    document.getElementById('dialogValue').innerHTML = `Grants <strong>Weaken ${source.weakenGrant}%</strong> · ${activeLabel}`;
+  } else if (source.id === 'expanding-abyss') {
+    const raw = weakenTier(state);
+    const mapping = raw ? `${raw}% → ${expandedWeaken(state)}%` : 'Requires Weaken';
+    document.getElementById('dialogValue').innerHTML = `Void damage vs <strong>${esc(cardTarget.name)}</strong>: <strong>${mapping}</strong> · ${activeLabel}`;
+  } else if (source.id === 'weaken' && expandedWeaken(state) > weakenTier(state)) {
+    document.getElementById('dialogValue').innerHTML = `Value vs <strong>${esc(cardTarget.name)}</strong>: <strong>${fmtPct(current)}</strong> (${weakenTier(state)}% → ${expandedWeaken(state)}% for Void) · ${activeLabel}`;
+  } else {
+    document.getElementById('dialogValue').innerHTML = `Value vs <strong>${esc(cardTarget.name)}</strong>: <strong>${fmtPct(current)}</strong> · ${activeLabel}`;
+  }
   document.getElementById('dialogInfo').textContent = source.info ?? source.note ?? '';
   document.getElementById('dialogDetail').textContent = source.detail ?? '';
 
-  const values = valuesFor(source, state);
-  const rows = TARGETS.map((target) => {
-    const entry = values[target.id];
-    const base = fmtPct(entry.base);
-    const enhanced = fmtPct(entry.enhanced);
-    const selected = target.id === cardTarget.id ? ' class="is-selected"' : '';
-    return `<tr${selected}><th scope="row">${esc(target.name)}</th><td>${base}</td><td>${enhanced}</td></tr>`;
-  }).join('');
-  document.getElementById('dialogTargets').innerHTML = `
-    <table class="target-table">
-      <thead><tr><th scope="col">Target</th><th scope="col">Base</th><th scope="col">Enhanced</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>`;
+  if (source.weakenGrant) {
+    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weaken. The Weaken card applies the damage increase; only the strongest Global Debuff counts.</p>';
+  } else if (source.modifierOnly) {
+    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">Void damage only. Sets Weaken to 25% / 35% / 40%; Divinity is unaffected. If another Global Debuff is stronger, there is no extra gain.</p>';
+  } else {
+    const values = valuesFor(source, state);
+    const rows = TARGETS.map((target) => {
+      const entry = values[target.id];
+      const base = fmtPct(entry.base);
+      const enhanced = fmtPct(entry.enhanced);
+      const selected = target.id === cardTarget.id ? ' class="is-selected"' : '';
+      return `<tr${selected}><th scope="row">${esc(target.name)}</th><td>${base}</td><td>${enhanced}</td></tr>`;
+    }).join('');
+    document.getElementById('dialogTargets').innerHTML = `
+      <table class="target-table">
+        <thead><tr><th scope="col">Target</th><th scope="col">Base</th><th scope="col">Enhanced</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
 
   if (typeof dialog.showModal === 'function') dialog.showModal();
   else dialog.setAttribute('open', '');

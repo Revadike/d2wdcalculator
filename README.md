@@ -15,6 +15,9 @@ A lightweight Destiny 2 PvE weapon damage increase calculator with accurate stac
 - **Enemy-aware sources:** Weapons Stat, Kinetic Intrinsic, Vorpal Weapon, Redirection, Deconstruct and Häkke Breach Armaments change with the selected rank or construct type.
 - **Shield and construct selects:** the shield element (Kinetic / non-matching / matching) and construct family drive the shield and construct totals.
 - **Stacking rules:** Global Debuffs, Empowering Buffs, Weapon Surges and Activity Surges keep only their strongest source; Armor Surges and Activity Surges multiply separately; Overcharge and Activity Surge never stack.
+- **Weaken:** one card selects the 15 % / 30 % / 35 % tier, or an active source grants it (Demoralize and Withering Gaze 15 %; Tractor Cannon, Felwinter's Helm, Fafnir and Moebius Tether 30 %; Deadfall Tether 35 %).
+- **Expanding Abyss:** raises Weaken for Void damage (15→25 %, 30→35 %, 35→40 %); it does not affect Divinity.
+- **Divinity:** its Vex Cage is a separate Global Debuff, not Weaken (15 % for all sources, 30 % for Divinity itself), and it overrides Particle Reconstruction.
 - **Search, category chips, Active filter, shareable links, dark/light theme and responsive layout.**
 
 ## Running locally
@@ -33,9 +36,11 @@ Open the URL that `serve` prints. Any static file server works.
 - **Multiplicative stacking:** every active source becomes a damage multiplier
   `(1 + bonus)` and they multiply. Total increase is `∏(1 + bonus) − 1`, so
   25 % × 25 % is 56.25 %, not 50 %.
-- **Highest-only groups:** Global Debuffs (Weaken), Empowering Buffs, Weapon
-  Surges and Activity Surges each keep the strongest source for the selected
-  target. Weaker cards show `Superseded by …`.
+- **Highest-only groups:** Global Debuffs (Weaken, Divinity, Particle
+  Reconstruction), Empowering Buffs, Weapon Surges and Activity Surges each keep
+  the strongest source for the selected target. Weaker cards show
+  `Superseded by …`. Particle Reconstruction is overridden by Divinity and by
+  any 30 %+ Weaken; a 15 % Weaken can still be lower than Particle.
 - **Separate surge buckets:** Armor/Exotic/Artifact surges share one bucket;
   Activity Surge is separate and stacks with it. Overcharge shares the activity
   bucket with Activity Surge.
