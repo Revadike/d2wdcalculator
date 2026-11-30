@@ -12,7 +12,7 @@ before changing modelled behaviour.
 A static, dependency-free Destiny 2 PvE **weapon damage increase** calculator
 (<https://revadike.github.io/d2wdcalculator/>). It mirrors the community "Stacking Damage
 Buffs Guide" (`docs/stacking.png`, `docs/stacking.md`) and transcribes perk values from the
-Destiny Data Compendium / Owl Sector export (`docs/glossary.md`).
+Destiny Data Compendium export (`docs/glossary.md`).
 
 There is no framework, bundler, package dependency or runtime build step:
 `index.html` loads `assets/app.js` as an ES module, which imports `assets/sources.js`.
@@ -32,7 +32,7 @@ There is no framework, bundler, package dependency or runtime build step:
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke: "124 sources | boss 0"
+# Whole-model smoke: "142 sources | boss 0"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | boss',r.perTarget.boss.increase)})"
 
 # Infographic Example 1: 3.27833984375 (+327.8%, ×4.28)
@@ -41,7 +41,7 @@ node -e "import('./assets/sources.js').then(m=>{const s=m.defaults();s['explosiv
 # Vorpal by target and ammo: "0 0.2"
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),'vorpal-weapon':true};console.log(m.valueAt(m.SOURCE_BY_ID['vorpal-weapon'],s,0,'minor'),m.valueAt(m.SOURCE_BY_ID['vorpal-weapon'],s,0,'boss'))})"
 
-# Weapons Stat 200: "0.15 0.15 0.15" (minors, bosses, champions)
+# Weapons Stat 200: "0.15 0.15 0" (minors, bosses, champions)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),'weapons-stat':200};console.log(m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'minor'),m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'boss'),m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'champion'))})"
 
 # Weaken + Expanding Abyss: "0.25 0.35 0.4"
@@ -50,10 +50,13 @@ node -e "import('./assets/sources.js').then(m=>{for (const tier of [15,30,35]) {
 # Global Debuff overrides: "0.15 0.276 0.35"
 node -e "import('./assets/sources.js').then(m=>{const base={...m.defaults(),'particle-reconstruction':5};const a={...base,divinity:true};const b={...base,weaken:15};const c={...base,weaken:30,'expanding-abyss':true};console.log(m.compute(a).perTarget.boss.increase,m.compute(b).perTarget.boss.increase,m.compute(c).perTarget.boss.increase)})"
 
+# Surge provider + Radiant/Well: "0.25 0.3 0.25"
+node -e "import('./assets/sources.js').then(m=>{const a={...m.defaults(),foetracer:true};const b={...m.defaults(),radiant:true};const c={...b,'well-of-radiance':true};console.log(m.compute(a).perTarget.boss.increase,m.compute(b).perTarget.champion.increase,m.compute(c).perTarget.champion.increase)})"
+
 # Share-codec round trip (prints the token and the restored boss total)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),__enhanced:false,__shield:2,__construct:2,'weapons-stat':150,'vorpal-weapon':true};s[m.modeKey(m.SOURCE_BY_ID['vorpal-weapon'])]=1;const t=m.encodeShare(s);const b=m.decodeShare(t);console.log(t,b['vorpal-weapon'],b.__shield,b.__construct,m.compute(b).perTarget.boss.increase.toFixed(3))})"
 
-# Source well-formedness: "ok 124" (id, code, colour, icon|glyph, category, kind)
+# Source well-formedness: "ok 142" (id, code, colour, icon|glyph, category, kind)
 node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(s.id&&s.code&&s.name&&m.CATEGORY_BY_ID[s.cat]&&['toggle','stacks','stat'].includes(s.kind)&&(s.icon||s.glyph)));console.log(bad.length?'BAD '+bad.map(s=>s.id):'ok '+m.SOURCES.length)})"
 ```
 
@@ -61,8 +64,8 @@ node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(
 
 1. Load with no state: hero is `0%`, Boss is selected, and all five other target cards show
    `0%`.
-2. Enable Surrounded: enhanced shows `+47%` with a gold `↑`; Base shows `+40%`; Details
-   lists both for all six targets.
+2. Enable Surrounded and choose the GL/RL impact mode: enhanced shows `+47%`; Base shows
+   `+40%`; Details lists both for all six targets.
 3. Enable Vorpal (Heavy), then select Minors: the card shows `0%` and
    `Does not apply to Minors`; Boss shows `+10%`.
 4. Set Weapons Stat to 200: Minors and Bosses both show `+15%`. Select a construct and set
@@ -121,16 +124,16 @@ Each `SOURCES` entry is a plain object:
 - `id` — kebab-case, permanent (DOM ids, storage keys, state keys).
 - `code` — permanent 2–4 character share-link code. Never change or reuse one; missing or
   duplicate codes log a console warning at module load.
-- `cat` — must exist in `CATEGORIES`.
+- `cat` — must exist in `CATEGORIES`. Category order is General, Global Debuffs, Empowering Buffs, Weapon Surges, Weapon Perks, Origin Traits, Exotics, Artifact, World & Activity.
 - `name`, `note` (card subtitle), `info` (dialog body, PvE-only), `detail` (extra nuance).
 - `icon` (Bungie CDN URL via `pic()`) or `glyph` (must exist in `GLYPHS` in `app.js`;
   falls back to the weapon glyph), `color` from palette `C`.
 - `kind` — `toggle`, `stacks` or `stat`:
-  - `stacks: { options | input, initial, labels? }`
+  - `stacks: { options | input, initial, labels?, label?, prefix? }` — `label` is the compact unit shown above the control; `prefix` is a small `x` before numeric inputs.
   - `stat: { initial, input }` — always applied.
 - `mode: { key, options, labels, initial }` — one extra compact select for two-dimensional
   perks (Vorpal ammo, Elemental Honing alignment, Explosive Light weapon, Kinetic ammo,
-  Ambush weapon, Adagio weapon, Box Breathing weapon, Weapons Stat weight, etc.).
+  Ambush weapon, Adagio weapon, Box Breathing weapon, Weapons Stat ammo, etc.).
   `hideMode: true` hides the card select when another UI control owns the state
   (`shield-damage-type`).
 - `targets` — target ids the effect applies to; omitted = all six. Use the exported
@@ -143,6 +146,12 @@ Each `SOURCES` entry is a plain object:
   (`15`, `30` or `35`). Its card shows `Weaken N%`; the generic `weaken` card applies the
   bonus. Use `weakenTier`, `highestWeakenProvider`, `expandedWeaken` and
   `expandingAbyssGain` from the module.
+- `surgeGrant` — a source that grants Weapon Surge. May be a number or a function of state
+  (for selectable surge tiers). Its card shows `Surge xN`; the generic `weapon-surge` card
+  applies the bonus. Use `surgeTier`, `highestSurgeProvider`, `surgeGrantFor` and
+  `surgeBonusFor`.
+- `classes` — optional Hunter/Titan/Warlock restriction for exotic sources. The Exotics
+  category has `facets: ['class']` and filters with `matchesClass`.
 - `modifierOnly: true` — the source displays a value but is skipped by `compute()`
   (`expanding-abyss`). Its `bonus` is for the card/dialog only.
 - `bossScale` — final multiplier applied to this source on Bosses (Lucky Pants and
@@ -174,19 +183,23 @@ strings and the README restate them.
   Global Debuff is already stronger.
 - Armor/Exotic/Artifact surges share one `surge` bucket; **Activity Surge is a separate
   bucket** and stacks with it. Overcharge shares the `activity` bucket with Activity Surge.
+  Armor surge mods stop at x3 (10/17/22%); x4 (25%) comes from exotic/artifact sources.
+- **Radiant / Well of Radiance**: Radiant is 20% normally and 30% against Champions.
+  Well of Radiance's 25% overrides Radiant against Champions (target-specific block).
+- **Activity boons**: Full Throttle, Heavyweight, Shot Caller, Air Superiority, Slayer, Carousel
+  of Pain and Focused Fire are default-group multiplicative modifiers, not `activity`-group sources.
 - `melee` bonuses add together, then multiply with the rest.
 - **Weapons Stat**: Primary/Special `0.15% × stat`, Heavy `0.10% × stat`.
   - Minors/Majors: `min(stat, 100)`.
-  - Champions/Minibosses and Bosses: `max(0, stat − 100)`.
-  - Shields/Constructs: the boss formula (documented approximation).
+  - Bosses: `max(0, stat − 100)`.
+  - Champions/Minibosses, shields and constructs: `0`.
 - **Kinetic Intrinsic**: Primary 10%, Special 15%; not Bosses; vehicles only among
   constructs.
 - **Vorpal Weapon**: Primary 20%, Special 15%, Heavy 10%; Champions/Minibosses, Bosses,
   shields and vehicles only.
 - **Redirection**: 33/66/100% at 1/2/3 stacks (enhanced 50/100); Majors,
-  Champions/Minibosses, Bosses and constructs.
-- **Deconstruct**: 40% to Champions/Minibosses, Bosses and constructs (not Minors/Majors
-  or shields).
+  Champions/Minibosses, Bosses and vehicles only (not other constructs).
+- **Deconstruct**: 40% to constructs and vehicles only.
 - **Häkke Breach Armaments**: Vehicle/Automaton 15%, Turret/Sentry/Emplacement 30%,
   Stasis Crystal 45%; constructs only; follows the Construct type selector.
 - **Shield damage type**: Kinetic ×1, non-matching element +100%, matching element +200%;
@@ -249,11 +262,18 @@ strings and the README restate them.
   `Bosses take 33% less` explains it.
 - `docs/stacking.md` and `docs/glossary.md` are large; search them, do not read them
   wholesale. `docs/` is never loaded by the site.
-- `Weapons Stat` uses the boss formula for Champions/Minibosses by design; the stacking
-  infographic names only Boss combatants. Keep the note in `info`/`detail` accurate.
+- `Weapons Stat` gives 0 to Champions/Minibosses, shields and constructs. Do not restore
+  the old boss-formula approximation; the DDC applies points 101–200 to Bosses only.
 - The generic `weaken` card, `divinity` and `particle-reconstruction` are in the `global`
   group; do not move them into the multiplicative weapon-perk bucket. Weaken providers
   (`weakenGrant`) have no group and no direct `bonus`.
+- Surge providers (`surgeGrant`) live in their source-type category (Exotics or Artifact),
+  not in the Weapon Surges group. The generic `weapon-surge` card is the only member of the
+  `surges` category and the `surge` group contributor.
+- The Exotics class filter uses `matchesGroupFacets`; active sources stay visible even when
+  they do not match the selected class, so the total never hides a contributor.
+- Keep stack option labels free of damage percentages; `cleanLabel` strips them at render
+  time, but the data should be clean and the unit goes in `stacks.label`.
 - Do not add a `blockedBy` list to `particle-reconstruction`: its override depends on the
   raw Weaken tier (>=30) and Divinity, so `isBlocked`/`blockerOf` special-case it.
 - The Results panel is intentionally a hero + cards, not a gauge: damage increase has no

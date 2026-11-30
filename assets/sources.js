@@ -3,7 +3,7 @@
  *
  * This file is the site's source of truth. Values are transcribed from Court's
  * "Stacking Damage Buffs Guide" (`docs/stacking.md`, `docs/stacking.png`) and
- * the Destiny Data Compendium / Owl Sector export (`docs/glossary.md`).
+ * the Destiny Data Compendium export (`docs/glossary.md`).
  * The files in `docs/` are reference material only; the website never reads them.
  */
 
@@ -91,6 +91,19 @@ export const PIC = {
   'Moebius Tether': icon('986e8f2dd0699371d605a331bb63742a.png'),
   'Deadfall Tether': icon('61feac4f1271ba6cecc29cc50e20ab5a.png'),
   'Expanding Abyss': icon('f2a75f5858c1e49244972e97362d5c80.png'),
+  'Path of Burning Steps': icon('7864518a9a8ab7c352d7a7e4c81e2e52.jpg'),
+  "Sniper's Meditation": icon('e7a8b3b1eb71f1d70e31d5642c92c5fb.png'),
+  Foetracer: icon('5f9662bd35f3a32bedde179474ee8d07.jpg'),
+  'Fr0st-EE5': icon('c71407afa4e5c092494589f82149c693.jpg'),
+  'Doom Fang Pauldron': icon('5978e308b12744fbe33c11d3296f51e9.jpg'),
+  'Eternal Warrior': icon('83255143cc395d2d15fef32bf435e229.jpg'),
+  'Spirit of the Eternal Warrior': icon('abaff19620ec578f1f379a359de7134c.png'),
+  'Mantle of Battle Harmony': icon('b214efe3aed7f3dabf965b62b9dfaf7a.jpg'),
+  'Sanguine Alchemy': icon('e55c1cbf65fabab485bbc34272f59b11.jpg'),
+  'Ballidorse Wrathweavers': icon('0b6052a09f8d04089eda67529392d770.jpg'),
+  'That Fresh Bullets Smell': icon('6c3ed1334ca597eb7c4a3efeca50d172.png'),
+  'Void Weapon Channeling': icon('22ca2ec59b144ae96610b2b6f25e8190.png'),
+  'Spirit of the Foetracer': icon('c156b7906217d8b61e7573f9c9cc2dc7.png'),
   Radiant: icon('a548069d59fa0bbf671da9e8ce31728e.png'),
   'Empowering Rift': icon('9b08ff451b1b63c88096bc32698c62a0.jpg'),
   'Well of Radiance': icon('a4647b0aac6c44819a83165fcff9e675.png'),
@@ -179,16 +192,22 @@ const C = {
   construct: '#C98A5A',
 };
 
+export const CLASSES = [
+  { id: 'hunter', name: 'Hunter', icon: icon('05e32a388d9a65a0ef59b2193eee2db4.png') },
+  { id: 'titan', name: 'Titan', icon: icon('46a19ddd00d0f6ca822230943103b54a.png') },
+  { id: 'warlock', name: 'Warlock', icon: icon('e4006d9a8fe167bd7e83193d7601c89a.png') },
+];
+
 export const CATEGORIES = [
   { id: 'general', name: 'General', glyph: 'target', color: C.neutral, blurb: 'Weapons Stat, kinetic bonus and target rules' },
-  { id: 'perks', name: 'Weapon Perks', glyph: 'weapon', color: C.perk, blurb: 'Damage-increasing weapon traits' },
-  { id: 'origin', name: 'Origin Traits', glyph: 'trait', color: C.origin, blurb: 'Foundry, activity and destination traits' },
   { id: 'debuffs', name: 'Global Debuffs', glyph: 'debuff', color: C.debuff, blurb: 'Weaken and other global damage debuffs' },
   { id: 'empowering', name: 'Empowering Buffs', glyph: 'empowering', color: C.empowering, blurb: 'Radiant, Well, Weapons of Light and allies' },
   { id: 'surges', name: 'Weapon Surges', glyph: 'surge', color: C.surge, blurb: 'Armor, exotic and artifact surges' },
-  { id: 'amplification', name: 'Amplification', glyph: 'amplification', color: C.amp, blurb: 'Artifact perks, exotic outliers and encounter buffs' },
-  { id: 'exotics', name: 'Exotic Intrinsics', glyph: 'exotic', color: C.exotic, blurb: 'Weapon-damage exotic armor and weapon intrinsics' },
-  { id: 'activity', name: 'World & Activity', glyph: 'activity', color: C.activity, blurb: 'Activity surges and overcharged weapons' },
+  { id: 'perks', name: 'Weapon Perks', glyph: 'weapon', color: C.perk, blurb: 'Damage-increasing weapon traits' },
+  { id: 'origin', name: 'Origin Traits', glyph: 'trait', color: C.origin, blurb: 'Foundry, activity and destination traits' },
+  { id: 'exotics', name: 'Exotics', glyph: 'exotic', color: C.exotic, blurb: 'Exotic armor and weapon damage intrinsics', facets: ['class'] },
+  { id: 'artifact', name: 'Artifact', glyph: 'artifact', color: C.amp, blurb: 'Artifact perks and seasonal modifiers' },
+  { id: 'activity', name: 'World & Activity', glyph: 'activity', color: C.activity, blurb: 'Activity surges, boons and overcharged weapons' },
 ];
 
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((category) => [category.id, category]));
@@ -236,8 +255,8 @@ export const SOURCES = [
     cat: 'general',
     name: 'Weapons Stat',
     note: 'Character stat weapon damage bonus',
-    info: 'Weapons Stat adds weapon damage against combatants. Primary/Special weapons gain +0.15% per point, Heavy weapons +0.10% per point. Points 0–100 apply to Minors and Majors; points 101–200 apply to Bosses and, per this calculator, Champions/Minibosses.',
-    detail: 'At 200 stat a Primary/Special weapon has +15% against bosses; the first 100 points already give +15% against minors/majors, and the second 100 add nothing there. Shields and constructs use the boss formula here. Numbers are approximations for mixed-rank targets.',
+    info: 'Weapons Stat adds weapon damage against combatants. Primary/Special weapons gain +0.15% per point, Heavy weapons +0.10% per point. Points 0–100 apply to Minors and Majors; points 101–200 apply to Bosses only.',
+    detail: 'At 200 stat a Primary/Special weapon has +15% against Bosses. The first 100 points give +15% against Minors/Majors and the second 100 add nothing there. Champions/Minibosses, shields and constructs receive no Weapons Stat bonus.',
     glyph: 'target',
     color: C.neutral,
     kind: 'stat',
@@ -245,13 +264,14 @@ export const SOURCES = [
       initial: 0,
       input: { min: 0, max: 200, step: 1, label: 'Weapons Stat' },
     },
-    mode: { key: 'weight', options: ['standard', 'power'], labels: ['Primary / Special', 'Heavy'], initial: 0 },
+    mode: { key: 'ammo', options: ['standard', 'power'], labels: ['Primary / Special', 'Heavy'], initial: 0 },
     targets: ALL,
     bonus: (state, count, target, enhanced) => {
       const stat = Number(count) || 0;
       const rate = (Number(state[modeKeyFor('weapons-stat')]) === 1) ? 0.001 : 0.0015;
       if (target === 'minor' || target === 'major') return rate * Math.min(stat, 100);
-      return rate * Math.max(0, stat - 100);
+      if (target === 'boss') return rate * Math.max(0, stat - 100);
+      return 0;
     },
   },
   {
@@ -306,8 +326,8 @@ export const SOURCES = [
     icon: pic('Aggregate Charge'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['1 debuff', '2 debuffs', '3 debuffs'], initial: 1 },
-    bonus: stackPick([0.10, 0.20, 0.30], [0.11, 0.22, 0.33]),
+    stacks: { input: { min: 1, max: 3, step: 1, label: 'debuffs', prefix: 'x' }, initial: 1 },
+    bonus: (_state, count, _target, enhanced) => (enhanced ? 0.11 : 0.10) * Math.max(0, Math.min(3, Math.round(count))),
   },
   {
     id: 'elemental-honing',
@@ -320,7 +340,7 @@ export const SOURCES = [
     icon: pic('Elemental Honing'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1', 'x2', 'x3', 'x4', 'x5'], initial: 1 },
+    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1', 'x2', 'x3', 'x4', 'x5'], initial: 1, label: 'elements' },
     mode: { key: 'weapon', options: ['elemental', 'kinetic'], labels: ['Elemental weapon', 'Kinetic weapon'], initial: 0 },
     bonus: (state, count) => {
       const index = Math.max(0, Math.min(4, Math.round(count) - 1));
@@ -355,8 +375,8 @@ export const SOURCES = [
     icon: pic("Reaper's Tithe"),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [2, 3, 4], labels: ['2 kills (+20%)', '3 kills (+30%)', '4 kills (+40%)'], initial: 2 },
-    bonus: stackPick([0.20, 0.30, 0.40]),
+    stacks: { input: { min: 2, max: 4, step: 1, label: 'kills' }, initial: 2 },
+    bonus: (_state, count) => 0.10 * Math.max(0, Math.min(4, Math.round(count))),
   },
   {
     id: 'chaos-reshaped',
@@ -369,7 +389,7 @@ export const SOURCES = [
     icon: pic('Chaos Reshaped'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2], labels: ['x1 (+20%)', 'x2 (+35%)'], initial: 1 },
+    stacks: { options: [1, 2], labels: ['x1', 'x2'], initial: 1, label: 'stacks' },
     bonus: stackPick([0.20, 0.35]),
   },
   {
@@ -430,14 +450,17 @@ export const SOURCES = [
     cat: 'perks',
     name: 'Redirection',
     note: 'Consume stacks vs tougher targets',
-    info: 'Hits on Rank-and-File build stacks. Hits on Elites, Minibosses, Champions, Bosses and constructs consume up to 3 stacks, granting 33% increased damage per stack (up to 100%).',
-    detail: 'Enhanced: 50% per stack, up to 100% at 2 stacks. This card applies to Majors, Champions/Minibosses, Bosses and constructs; it does not affect Minors.',
+    info: 'Hits on Rank-and-File build stacks. Hits on Elites, Minibosses, Champions, Bosses and vehicles consume up to 3 stacks, granting 33% increased damage per stack (up to 100%).',
+    detail: 'Enhanced: 50% per stack, up to 100% at 2 stacks. This card applies to Majors, Champions/Minibosses, Bosses and vehicles; it does not affect Minors or non-vehicle constructs.',
     icon: pic('Redirection'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['x1 (33%)', 'x2 (66%)', 'x3 (100%)'], initial: 3 },
+    stacks: { input: { min: 1, max: 3, step: 1, label: 'stacks', prefix: 'x' }, initial: 3 },
     targets: ['major', 'champion', 'boss', 'construct'],
-    bonus: stackPick([0.33, 0.66, 1.00], [0.50, 1.00, 1.00]),
+    bonus: (state, count, target, enhanced) => {
+      if (target === 'construct' && constructId(state) !== 'vehicle') return 0;
+      return Math.min(1, (enhanced ? 0.50 : 0.33) * Math.max(0, Math.min(3, Math.round(count))));
+    },
   },
   {
     id: 'bait-and-switch',
@@ -463,8 +486,8 @@ export const SOURCES = [
     icon: pic('High Ground'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['x1 (+10%)', 'x2 (+17.5%)', 'x3 (+25%)'], initial: 3 },
-    bonus: stackPick([0.10, 0.175, 0.25]),
+    stacks: { input: { min: 1, max: 3, step: 1, label: 'stacks', prefix: 'x' }, initial: 3 },
+    bonus: (_state, count) => 0.10 + 0.075 * (Math.max(1, Math.min(3, Math.round(count))) - 1),
   },
   {
     id: 'lasting-impression',
@@ -490,8 +513,8 @@ export const SOURCES = [
     icon: pic('Desperate Measures'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['x1 (+10%)', 'x2 (+20%)', 'x3 (+30%)'], initial: 1 },
-    bonus: stackPick([0.10, 0.20, 0.30]),
+    stacks: { input: { min: 1, max: 3, step: 1, label: 'stacks', prefix: 'x' }, initial: 1 },
+    bonus: (_state, count) => 0.10 * Math.max(0, Math.min(3, Math.round(count))),
   },
   {
     id: 'master-of-arms',
@@ -504,7 +527,7 @@ export const SOURCES = [
     icon: pic('Master of Arms'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2], labels: ['x1 (+15%)', 'x2 (+25%)'], initial: 1 },
+    stacks: { options: [1, 2], labels: ['x1', 'x2'], initial: 1, label: 'stacks' },
     bonus: stackPick([0.15, 0.25]),
   },
   {
@@ -518,8 +541,8 @@ export const SOURCES = [
     icon: pic('Rampage'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['x1 (+11%)', 'x2 (+22%)', 'x3 (+33%)'], initial: 3 },
-    bonus: stackPick([0.11, 0.22, 0.33]),
+    stacks: { input: { min: 1, max: 3, step: 1, label: 'stacks', prefix: 'x' }, initial: 3 },
+    bonus: (_state, count) => 0.11 * Math.max(0, Math.min(3, Math.round(count))),
   },
   {
     id: 'explosive-light',
@@ -542,11 +565,11 @@ export const SOURCES = [
     name: 'Whirlwind Blade',
     note: 'Sword hit stacks',
     info: 'Powered Sword hits grant 3% increased damage per stack, up to 30% at 10 stacks.',
-    detail: 'Blocking or stowing removes all stacks. Persists through stow.',
+    detail: 'Blocking or stowing removes all stacks.',
     icon: pic('Whirlwind Blade'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], labels: ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8', 'x9', 'x10'], initial: 10 },
+    stacks: { input: { min: 1, max: 10, step: 1, label: 'stacks', prefix: 'x' }, initial: 10 },
     bonus: (_state, count) => 0.03 * Math.max(0, Math.min(10, Math.round(count))),
   },
   {
@@ -560,7 +583,7 @@ export const SOURCES = [
     icon: pic('Golden Tricorn'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2], labels: ['x1 (+15%)', 'x2 (+50%)'], initial: 1 },
+    stacks: { options: [1, 2], labels: ['x1', 'x2'], initial: 1, label: 'stacks' },
     bonus: stackPick([0.15, 0.50]),
   },
   {
@@ -574,8 +597,8 @@ export const SOURCES = [
     icon: pic('Gear Shift'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (+15%)', 'x2 (+20%)', 'x3 (+25%)', 'x4 (+30%)', 'x5 (+35%)'], initial: 5 },
-    bonus: stackPick([0.15, 0.20, 0.25, 0.30, 0.35]),
+    stacks: { input: { min: 1, max: 5, step: 1, label: 'stacks', prefix: 'x' }, initial: 5 },
+    bonus: (_state, count) => 0.10 + 0.05 * Math.max(1, Math.min(5, Math.round(count))),
   },
   {
     id: 'focused-fury',
@@ -609,12 +632,17 @@ export const SOURCES = [
     cat: 'perks',
     name: 'Surrounded',
     note: 'Within 15m of three enemies',
-    info: 'While within 15 metres of 3 enemies, deals 40% increased damage. Swords receive 35% instead.',
-    detail: 'Enhanced: 47% (swords 41.8%). Refreshes 1.5 seconds after the condition ends.',
+    info: 'While within 15 metres of 3 enemies, deals 40% increased damage. Swords and explosive GL/RL damage receive 35%; direct GL/RL impact damage receives 40%.',
+    detail: 'Enhanced: 47% (35% becomes 41.8%). The buff lingers for 1.5 seconds after the condition ends.',
     icon: pic('Surrounded'),
     color: C.perk,
     kind: 'toggle',
-    bonus: pick(0.40, 0.47),
+    mode: { key: 'weapon', options: ['explosive', 'impact'], labels: ['Sword / GL / RL explosion', 'GL / RL impact'], initial: 0 },
+    bonus: (state, _count, _target, enhanced) => {
+      const impact = Number(state[modeKeyFor('surrounded')]) === 1;
+      if (impact) return enhanced ? 0.47 : 0.40;
+      return enhanced ? 0.418 : 0.35;
+    },
   },
   {
     id: 'killing-tally',
@@ -627,8 +655,8 @@ export const SOURCES = [
     icon: pic('Killing Tally'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['x1 (+10%)', 'x2 (+20%)', 'x3 (+30%)'], initial: 3 },
-    bonus: stackPick([0.10, 0.20, 0.30]),
+    stacks: { input: { min: 1, max: 3, step: 1, label: 'stacks', prefix: 'x' }, initial: 3 },
+    bonus: (_state, count) => 0.10 * Math.max(0, Math.min(3, Math.round(count))),
   },
   {
     id: 'recombination',
@@ -641,7 +669,7 @@ export const SOURCES = [
     icon: pic('Recombination'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], labels: ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8', 'x9', 'x10'], initial: 10 },
+    stacks: { input: { min: 1, max: 10, step: 1, label: 'stacks', prefix: 'x' }, initial: 10 },
     bonus: stackPick(
       [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.00],
       [0.125, 0.25, 0.375, 0.50, 0.625, 0.75, 0.875, 1.00, 1.00, 1.00],
@@ -684,8 +712,8 @@ export const SOURCES = [
     icon: pic('Adrenaline Junkie'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (+6.7%)', 'x2 (+13.3%)', 'x3 (+20%)', 'x4 (+26.6%)', 'x5 (+33.3%)'], initial: 5 },
-    bonus: stackPick([0.067, 0.133, 0.20, 0.266, 0.333]),
+    stacks: { input: { min: 1, max: 5, step: 1, label: 'stacks', prefix: 'x' }, initial: 5 },
+    bonus: (_state, count) => 0.0667 * Math.max(0, Math.min(5, Math.round(count))),
   },
   {
     id: 'frenzy',
@@ -783,8 +811,8 @@ export const SOURCES = [
     icon: pic('Swashbuckler'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (+6.7%)', 'x2 (+13.3%)', 'x3 (+20%)', 'x4 (+26.6%)', 'x5 (+33.3%)'], initial: 5 },
-    bonus: stackPick([0.067, 0.133, 0.20, 0.266, 0.333]),
+    stacks: { input: { min: 1, max: 5, step: 1, label: 'stacks', prefix: 'x' }, initial: 5 },
+    bonus: (_state, count) => 0.0667 * Math.max(0, Math.min(5, Math.round(count))),
   },
   {
     id: 'close-to-melee',
@@ -811,7 +839,7 @@ export const SOURCES = [
     icon: pic('Sword Logic'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4], labels: ['Rank-and-File kill (+15%)', 'Elite kill (+25%)', 'Champion/Miniboss kill (+35%)', 'Boss kill (+50%)'], initial: 4 },
+    stacks: { options: [1, 2, 3, 4], labels: ['Rank-and-File kill', 'Elite kill', 'Champion/Miniboss kill', 'Boss kill'], initial: 4, label: 'kill type' },
     bonus: stackPick([0.15, 0.25, 0.35, 0.50]),
   },
   {
@@ -825,7 +853,7 @@ export const SOURCES = [
     icon: pic('Target Lock'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['Start (16.7%)', 'Average (25%)', 'Max (40%)'], initial: 2 },
+    stacks: { options: [1, 2, 3], labels: ['Start', 'Average', 'Max'], initial: 2, label: 'ramp' },
     bonus: stackPick([0.167, 0.25, 0.40], [0.188, 0.283, 0.45]),
   },
   {
@@ -834,12 +862,12 @@ export const SOURCES = [
     cat: 'perks',
     name: 'Stopping Power',
     note: 'Low-health target bonus',
-    info: 'Deals 7% / 10% / 15% increased damage while the target is below 33% / 23% / 18% health.',
+    info: 'Deals 7% / 10% / 15% increased damage while the target is below 30% / 23% / 18% health. Enhanced raises the first threshold to 33%.',
     detail: 'Shields are ignored when checking the health thresholds.',
     icon: pic('Stopping Power'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['<33% HP (+7%)', '<23% HP (+10%)', '<18% HP (+15%)'], initial: 3 },
+    stacks: { options: [1, 2, 3], labels: ['<30% HP', '<23% HP', '<18% HP'], initial: 3, label: 'target health' },
     bonus: stackPick([0.07, 0.10, 0.15]),
   },
   {
@@ -847,13 +875,13 @@ export const SOURCES = [
     code: 'dec',
     cat: 'perks',
     name: 'Deconstruct',
-    note: 'Construct and boss damage',
-    info: 'Sustained hits grant 40% increased damage against constructs, vehicles, Champions/Minibosses and Bosses.',
-    detail: 'Does not affect Minors or Majors. Also refills 10% of the magazine.',
+    note: 'Construct and vehicle damage',
+    info: 'Sustained hits grant 40% increased damage against constructs and vehicles.',
+    detail: 'Constructs include barricades, turrets, Stasis crystals and other objects created in the field. Does not affect combatant ranks. Also refills 10% of the magazine.',
     icon: pic('Deconstruct'),
     color: C.perk,
     kind: 'toggle',
-    targets: ['champion', 'boss', 'construct'],
+    targets: CONSTRUCTS_ONLY,
     bonus: pick(0.40),
   },
   {
@@ -919,8 +947,8 @@ export const SOURCES = [
     icon: pic('Precision Instrument'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5, 6], labels: ['x1', 'x2', 'x3', 'x4', 'x5', 'x6'], initial: 6 },
-    bonus: stackPick([0.0417, 0.0833, 0.125, 0.1667, 0.2083, 0.25], [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]),
+    stacks: { input: { min: 1, max: 6, step: 1, label: 'stacks', prefix: 'x' }, initial: 6 },
+    bonus: (_state, count, _target, enhanced) => (enhanced ? 0.05 : 0.0417) * Math.max(0, Math.min(6, Math.round(count))),
   },
   {
     id: 'binary-orbit',
@@ -972,7 +1000,7 @@ export const SOURCES = [
     icon: pic('Full Court'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2], labels: ['Mid flight (+17.5%)', 'Max (+35%)'], initial: 2 },
+    stacks: { options: [1, 2], labels: ['Mid flight', 'Max'], initial: 2, label: 'flight time' },
     bonus: stackPick([0.175, 0.35]),
   },
   {
@@ -986,7 +1014,7 @@ export const SOURCES = [
     icon: pic('Thermal Atomization'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { input: { min: 50, max: 100, step: 5, label: 'Heat %' }, initial: 90 },
+    stacks: { input: { min: 50, max: 100, step: 5, label: 'heat' }, initial: 90 },
     bonus: (_state, count) => {
       const heat = Math.max(50, Math.min(100, Number(count) || 50));
       if (heat >= 90) return 0.15;
@@ -1020,8 +1048,8 @@ export const SOURCES = [
     icon: pic('Multikill Clip'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['1 kill (+16.7%)', '2 kills (+33.3%)', '3+ kills (+50%)'], initial: 3 },
-    bonus: stackPick([0.167, 0.333, 0.50]),
+    stacks: { input: { min: 1, max: 3, step: 1, label: 'kills' }, initial: 3 },
+    bonus: (_state, count) => { const n = Math.max(0, Math.min(3, Math.round(count))); return n >= 3 ? 0.50 : 0.1667 * n; },
   },
   {
     id: 'adagio',
@@ -1056,15 +1084,17 @@ export const SOURCES = [
     cat: 'perks',
     name: 'High-Impact Reserves',
     note: 'Low-magazine damage',
-    info: 'As the magazine falls below 50%, direct damage rises from 12.1% to 25.6% at 7.5% magazine.',
+    info: 'As the magazine falls below 50%, direct damage rises from 12.1% to 25.6% at 7.5% magazine. Fusion Rifles and Aggressive LFRs use 10.3% to 22.9%.',
     detail: 'Does not increase the damage of Explosive Damage perks. Set the magazine percentage you want to model.',
     icon: pic('High-Impact Reserves'),
     color: C.perk,
     kind: 'stacks',
-    stacks: { input: { min: 1, max: 50, step: 1, label: 'Magazine %' }, initial: 50 },
-    bonus: (_state, count) => {
+    stacks: { input: { min: 1, max: 50, step: 1, label: 'magazine' }, initial: 50 },
+    mode: { key: 'weapon', options: ['standard', 'fusion'], labels: ['Standard', 'Fusion / Aggressive LFR'], initial: 0 },
+    bonus: (state, count) => {
+      const fusion = Number(state[modeKeyFor('high-impact-reserves')]) === 1;
       const mag = Math.max(1, Math.min(50, Number(count) || 50));
-      return lerp(0.121, 0.256, 50 - mag, 0, 42.5);
+      return lerp(fusion ? 0.103 : 0.121, fusion ? 0.229 : 0.256, 50 - mag, 0, 42.5);
     },
   },
   {
@@ -1107,8 +1137,8 @@ export const SOURCES = [
     icon: pic("Forge's Kin"),
     color: C.origin,
     kind: 'stacks',
-    stacks: { options: [2, 3], labels: ['2 weapons (+5%)', '3 weapons (+10%)'], initial: 3 },
-    bonus: stackPick([0.05, 0.10], [0.065, 0.13]),
+    stacks: { input: { min: 2, max: 3, step: 1, label: 'weapons' }, initial: 3 },
+    bonus: (_state, count, _target, enhanced) => { const n = Math.max(2, Math.min(3, Math.round(count))); return enhanced ? (n === 3 ? 0.13 : 0.065) : (n === 3 ? 0.10 : 0.05); },
   },
   {
     id: 'accelerated-assault',
@@ -1147,7 +1177,7 @@ export const SOURCES = [
     icon: pic('Tenacity'),
     color: C.origin,
     kind: 'stacks',
-    stacks: { input: { min: 1, max: 20, step: 1, label: 'Stacks' }, initial: 20 },
+    stacks: { input: { min: 1, max: 20, step: 1, label: 'stacks', prefix: 'x' }, initial: 20 },
     bonus: (_state, count) => 0.005 * Math.max(0, Math.min(20, Math.round(count))),
   },
   {
@@ -1174,8 +1204,8 @@ export const SOURCES = [
     icon: pic('Imperial Allegiance'),
     color: C.origin,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['1 ally (+3.5%)', '2 allies (+7%)', '3 allies (+10.5%)'], initial: 3 },
-    bonus: stackPick([0.035, 0.07, 0.105]),
+    stacks: { input: { min: 1, max: 3, step: 1, label: 'allies' }, initial: 3 },
+    bonus: (_state, count) => 0.035 * Math.max(0, Math.min(3, Math.round(count))),
   },
   {
     id: 'ambush',
@@ -1202,8 +1232,8 @@ export const SOURCES = [
     icon: pic('Frame of Reference'),
     color: C.origin,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (+1.4%)', 'x2 (+2.8%)', 'x3 (+4.2%)', 'x4 (+5.6%)', 'x5 (+7%)'], initial: 5 },
-    bonus: stackPick([0.014, 0.028, 0.042, 0.056, 0.07]),
+    stacks: { input: { min: 1, max: 5, step: 1, label: 'stacks', prefix: 'x' }, initial: 5 },
+    bonus: (_state, count) => 0.014 * Math.max(0, Math.min(5, Math.round(count))),
   },
   {
     id: 'eyes-up',
@@ -1216,7 +1246,7 @@ export const SOURCES = [
     icon: pic('Eyes Up'),
     color: C.origin,
     kind: 'stacks',
-    stacks: { input: { min: 1, max: 15, step: 1, label: 'Stacks' }, initial: 15 },
+    stacks: { input: { min: 1, max: 15, step: 1, label: 'stacks', prefix: 'x' }, initial: 15 },
     bonus: (_state, count) => lerp(0.0127, 0.05, Math.max(1, Math.min(15, Number(count) || 1)), 1, 15),
   },
   {
@@ -1265,7 +1295,7 @@ export const SOURCES = [
     icon: pic('Harmonic Resonance'),
     color: C.origin,
     kind: 'stacks',
-    stacks: { options: [2, 3], labels: ['2 weapons (+3.33%)', '3 weapons (+10%)'], initial: 3 },
+    stacks: { options: [2, 3], labels: ['2 weapons', '3 weapons'], initial: 3, label: 'weapons' },
     bonus: stackPick([0.0333, 0.10]),
   },
   {
@@ -1293,7 +1323,7 @@ export const SOURCES = [
     icon: pic('Crossing Over'),
     color: C.origin,
     kind: 'stacks',
-    stacks: { options: [1, 2], labels: ['Half empty (+1.5%)', 'Empty (+3%)'], initial: 2 },
+    stacks: { options: [1, 2], labels: ['Half empty', 'Empty'], initial: 2, label: 'magazine' },
     bonus: stackPick([0.015, 0.03], [0.021, 0.04]),
   },
 
@@ -1309,7 +1339,7 @@ export const SOURCES = [
     icon: pic('Weaken'),
     color: C.debuff,
     kind: 'stacks',
-    stacks: { options: [15, 30, 35], labels: ['15%', '30%', '35%'], initial: 15 },
+    stacks: { options: [15, 30, 35], labels: ['15%', '30%', '35%'], initial: 15, label: 'weaken' },
     group: 'global',
     bonus: (state) => expandedWeaken(state) / 100,
   },
@@ -1332,7 +1362,7 @@ export const SOURCES = [
     cat: 'debuffs',
     name: 'Withering Gaze',
     note: 'Void weapon perk',
-    info: 'Aiming down sights for 1.4 seconds without firing loads a shot that applies 15% Weaken for 6 seconds.',
+    info: 'Aiming down sights for 1.5 seconds (1.4 seconds enhanced) without firing loads a shot that applies 15% Weaken for 6 seconds.',
     detail: 'This source grants Weaken; the Weaken card applies the damage increase. Only the strongest Global Debuff applies.',
     icon: pic('Withering Gaze'),
     color: C.debuff,
@@ -1430,7 +1460,7 @@ export const SOURCES = [
     icon: pic('Particle Reconstruction'),
     color: C.debuff,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (5%)', 'x2 (10.3%)', 'x3 (15.8%)', 'x4 (21.6%)', 'x5 (27.6%)'], initial: 5 },
+    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1', 'x2', 'x3', 'x4', 'x5'], initial: 5, label: 'debuffs' },
     group: 'global',
     bonus: stackPick([0.05, 0.103, 0.158, 0.216, 0.276]),
   },
@@ -1441,14 +1471,14 @@ export const SOURCES = [
     code: 'rad',
     cat: 'empowering',
     name: 'Radiant',
-    note: 'Solar empowering buff',
-    info: 'Radiant grants 20% increased weapon damage.',
-    detail: 'Empowering buffs share one slot: only the strongest applies. Radiant does not stack with Well of Radiance, Weapons of Light or other empowering buffs.',
+    note: '20%, or 30% vs Champions',
+    info: 'Radiant grants 20% increased weapon damage, increased to 30% against Champions.',
+    detail: 'Empowering buffs share one slot: only the strongest applies. Well of Radiance\'s 25% overrides the 30% Radiant bonus against Champions.',
     icon: pic('Radiant'),
     color: C.empowering,
     kind: 'toggle',
     group: 'empowering',
-    bonus: pick(0.20),
+    bonus: (_state, _count, target) => (target === 'champion' ? 0.30 : 0.20),
   },
   {
     id: 'well-of-radiance',
@@ -1457,7 +1487,7 @@ export const SOURCES = [
     name: 'Well of Radiance',
     note: '25% while inside',
     info: 'Standing inside a Well of Radiance grants 25% increased damage.',
-    detail: 'Leaving the Well grants Radiant (20%) for 8 seconds. Empowering buffs do not stack.',
+    detail: 'Leaving the Well grants Radiant (20%) for 8 seconds. Empowering buffs do not stack. Well of Radiance overrides Radiant\'s 30% bonus against Champions.',
     icon: pic('Well of Radiance'),
     color: C.empowering,
     kind: 'toggle',
@@ -1601,9 +1631,9 @@ export const SOURCES = [
     icon: pic('Wormgod Caress'),
     color: C.empowering,
     kind: 'stacks',
-    stacks: { options: [2, 3, 4, 5], labels: ['x2 (+20%)', 'x3 (+25%)', 'x4 (+30%)', 'x5 (+35%)'], initial: 5 },
+    stacks: { input: { min: 2, max: 5, step: 1, label: 'stacks', prefix: 'x' }, initial: 5 },
     group: 'empowering',
-    bonus: stackPick([0.20, 0.25, 0.30, 0.35]),
+    bonus: (_state, count) => 0.10 + 0.05 * Math.max(2, Math.min(5, Math.round(count))),
   },
   {
     id: 'song-of-flame',
@@ -1626,96 +1656,100 @@ export const SOURCES = [
     code: 'wsg',
     cat: 'surges',
     name: 'Weapon Surge',
-    note: 'Matching-element armor surge',
-    info: 'While Armor Charge is active, matching-element weapons gain 10% / 17% / 22% / 25% increased damage with 1 / 2 / 3 / 4 surge mods.',
-    detail: 'Armor, exotic and artifact surges share one slot: only the highest same-element surge applies. Activity Surge is separate and stacks.',
+    note: '1–3 armor mods; exotics grant x4',
+    info: 'Matching-element weapons gain 10% / 17% / 22% increased damage with 1 / 2 / 3 Armor Surge mods. Exotic and artifact sources can grant the x4 25% tier.',
+    detail: 'Armor mods, exotic surges and artifact surges share one slot: only the highest same-element surge applies. Activity Surge is separate and stacks. Exotic and artifact providers are listed in their own categories. Select an armor-mod tier or let an active source grant the surge.',
     icon: pic('Weapon Surge'),
     color: C.surge,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4], labels: ['1 mod (+10%)', '2 mods (+17%)', '3 mods (+22%)', '4 mods (+25%)'], initial: 4 },
+    stacks: { options: [1, 2, 3], labels: ['1 mod', '2 mods', '3 mods'], initial: 3, label: 'mods' },
     group: 'surge',
-    bonus: stackPick([0.10, 0.17, 0.22, 0.25]),
+    bonus: (state) => surgeBonusFor(surgeTier(state)),
   },
 
-  /* Amplification */
+  /* Artifact */
   {
     id: 'mask-of-bakris',
     code: 'mob',
-    cat: 'amplification',
+    cat: 'exotics',
+    classes: ['hunter'],
     name: 'Mask of Bakris',
     note: 'Arc/Stasis weapon stacks',
     info: 'Light Shift grants 10% / 21% / 33% increased Arc and Stasis weapon damage at x1–x3.',
     detail: 'Also affects Lord of Wolves. Requires an Arc or Stasis Super.',
     icon: pic('Mask of Bakris'),
-    color: C.amp,
+    color: C.exotic,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['x1 (+10%)', 'x2 (+21%)', 'x3 (+33%)'], initial: 3 },
+    stacks: { options: [1, 2, 3], labels: ['x1', 'x2', 'x3'], initial: 3, label: 'stacks' },
     bonus: stackPick([0.10, 0.21, 0.33]),
   },
   {
     id: 'actium-war-rig',
     code: 'awr',
-    cat: 'amplification',
+    cat: 'exotics',
+    classes: ['titan'],
     name: 'Actium War Rig',
     note: 'Auto Rifle / MG stacks',
-    info: 'Auto Rifle or Machine Gun kills grant 1.6% increased damage per stack, up to 16% at 10 stacks.',
+    info: 'Auto Rifle or Machine Gun kills grant 1.5% increased damage per stack, up to 15% at 10 stacks.',
     detail: 'Applies to those weapon types only.',
     icon: pic('Actium War Rig'),
-    color: C.amp,
+    color: C.exotic,
     kind: 'stacks',
-    stacks: { input: { min: 1, max: 10, step: 1, label: 'Stacks' }, initial: 10 },
-    bonus: (_state, count) => 0.016 * Math.max(0, Math.min(10, Math.round(count))),
+    stacks: { input: { min: 1, max: 10, step: 1, label: 'stacks', prefix: 'x' }, initial: 10 },
+    bonus: (_state, count) => 0.015 * Math.max(0, Math.min(10, Math.round(count))),
   },
   {
     id: 'path-of-burning-steps',
     code: 'pbs',
-    cat: 'amplification',
+    cat: 'exotics',
+    classes: ['titan'],
     name: 'Path of Burning Steps',
     note: 'Solar weapon stacks',
     info: 'Roaring Flame stacks grant 6% / 9.2% / 12.4% increased Solar weapon damage at x1–x3.',
     detail: 'Requires Roaring Flames. Also increases Ignition damage.',
-    icon: pic('Actium War Rig'),
-    color: C.amp,
+    icon: pic('Path of Burning Steps'),
+    color: C.exotic,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3], labels: ['x1 (+6%)', 'x2 (+9.2%)', 'x3 (+12.4%)'], initial: 3 },
+    stacks: { options: [1, 2, 3], labels: ['x1', 'x2', 'x3'], initial: 3, label: 'stacks' },
     bonus: stackPick([0.06, 0.092, 0.124]),
   },
   {
     id: 'the-navigator',
     code: 'nav',
-    cat: 'amplification',
+    cat: 'exotics',
     name: 'The Navigator',
     note: 'Trace Rifle with Woven Mail',
     info: 'While you have Woven Mail, The Navigator deals 25% increased damage.',
     detail: 'Exotic Trace Rifle only.',
     icon: pic('The Navigator'),
-    color: C.amp,
+    color: C.exotic,
     kind: 'toggle',
     bonus: pick(0.25),
   },
   {
     id: 'remote-shield',
     code: 'rs',
-    cat: 'amplification',
+    cat: 'exotics',
+    classes: ['titan'],
     name: 'Remote Shield',
     note: 'Edge of Action buff',
     info: 'Passing through a Protective Shield grants 5% increased weapon damage for 10 seconds.',
     detail: 'Refreshes by passing through the shield again.',
     icon: pic('Remote Shield'),
-    color: C.amp,
+    color: C.exotic,
     kind: 'toggle',
     bonus: pick(0.05),
   },
   {
     id: 'sect-of-force',
     code: 'sof2',
-    cat: 'amplification',
+    cat: 'exotics',
     name: 'Sect of Force',
-    note: 'Elites, Minibosses and Champions',
-    info: 'Marking an Elite, Miniboss or Champion grants 20% increased damage against it for 30 seconds.',
-    detail: 'Does not affect Bosses or Minors. Stacks with all other buffs and debuffs.',
+    note: 'Aeon Arms mod · marked target',
+    info: 'Scoring 4 precision hits in 3 seconds, or stunning a Champion, marks an Elite, Miniboss or Champion to take 20% more damage from your fireteam for 30 seconds.',
+    detail: 'Duration cannot be refreshed. Does not affect Bosses or Minors. The mark is unique and stacks with all other buffs and debuffs.',
     icon: pic('Sect of Force'),
-    color: C.amp,
+    color: C.exotic,
     kind: 'toggle',
     targets: ['major', 'champion'],
     bonus: pick(0.20),
@@ -1723,7 +1757,7 @@ export const SOURCES = [
   {
     id: 'arc-compounding',
     code: 'arc',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Arc Compounding',
     note: 'Vs Arc-blinded targets',
     info: 'Arc sources deal 15% increased damage to targets afflicted by Arc Blind.',
@@ -1736,7 +1770,7 @@ export const SOURCES = [
   {
     id: 'argent-blade',
     code: 'agb',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Argent Blade',
     note: 'Sword damage with Armor Charge',
     info: 'While Armor Charge is active, Sword damage grants 15% increased damage for 5 seconds.',
@@ -1749,7 +1783,7 @@ export const SOURCES = [
   {
     id: 'argent-ordnance',
     code: 'ago',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Argent Ordnance',
     note: 'Rocket damage with Armor Charge',
     info: 'Firing a Rocket Launcher with Armor Charge grants 15% increased damage for 4.5 seconds.',
@@ -1762,7 +1796,7 @@ export const SOURCES = [
   {
     id: 'argent-quiver',
     code: 'agq',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Argent Quiver',
     note: 'Bow damage with Armor Charge',
     info: 'Reloading a bow with Armor Charge grants 35% increased damage on Primaries or 25% on Heavies.',
@@ -1776,7 +1810,7 @@ export const SOURCES = [
   {
     id: 'combination-argent-blade',
     code: 'cab',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Combination Argent Blade',
     note: 'Sword attack rhythm',
     info: 'Attacking, waiting, then attacking again grants Argent Blade: 15% increased Sword damage for 5 seconds.',
@@ -1789,11 +1823,11 @@ export const SOURCES = [
   {
     id: 'elemental-overdrive',
     code: 'eo',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Elemental Overdrive',
-    note: 'Elemental pickup buff',
-    info: 'Picking up an elemental pickup grants 22% increased damage for 7 seconds.',
-    detail: 'Stacks with all other buffs. The in-game UI incorrectly calls it a Surge.',
+    note: 'Matching-element pickup buff',
+    info: 'Picking up an Elemental pickup or Tangle grants 22% increased damage to weapons of the same element for 7 seconds.',
+    detail: 'This is not a Weapon Surge. It is its own multiplicative buff and stacks with Weapon Surge despite the in-game UI label.',
     icon: pic('Elemental Overdrive'),
     color: C.amp,
     kind: 'toggle',
@@ -1802,7 +1836,7 @@ export const SOURCES = [
   {
     id: 'harsh-refraction',
     code: 'href',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Harsh Refraction',
     note: 'Trace Rifle vs element debuffs',
     info: 'Trace Rifles deal 50% increased damage to enemies with a matching elemental debuff. Exotics receive 35%; Microcosm receives 20% against any elemental debuff.',
@@ -1817,9 +1851,37 @@ export const SOURCES = [
     },
   },
   {
+    id: 'that-fresh-bullets-smell',
+    code: 'tfb',
+    cat: 'artifact',
+    name: 'That Fresh Bullets Smell',
+    note: 'Ammo pickup · grants Kinetic surge',
+    info: 'Picking up an ammo brick grants Kinetic Weapon Surge for 10 seconds: x2 from a Special brick, x3 from a Heavy brick.',
+    detail: 'Does not overwrite a stronger Weapon Surge.',
+    icon: pic('That Fresh Bullets Smell'),
+    color: C.amp,
+    kind: 'toggle',
+    mode: { key: 'ammo', options: ['special', 'heavy'], labels: ['Special brick (x2)', 'Heavy brick (x3)'], initial: 0 },
+    surgeGrant: (state) => (Number(state[modeKeyFor('that-fresh-bullets-smell')]) === 1 ? 3 : 2),
+  },
+  {
+    id: 'void-weapon-channeling',
+    code: 'vwc',
+    cat: 'artifact',
+    name: 'Void Weapon Channeling',
+    note: 'Void ability charges · grants surge',
+    info: 'A Void weapon kill while at least one Void ability is charged grants Weapon Surge equal to the number of charged Void abilities, up to x4, for 11 seconds.',
+    detail: 'Works on Prismatic. Select the number of charged Void abilities.',
+    icon: pic('Void Weapon Channeling'),
+    color: C.amp,
+    kind: 'stacks',
+    stacks: { input: { min: 1, max: 4, step: 1, label: 'abilities' }, initial: 4 },
+    surgeGrant: (state) => stacksIn(state, 'void-weapon-channeling') || 4,
+  },
+  {
     id: 'expanding-abyss',
     code: 'ea',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Expanding Abyss',
     note: 'Void damage vs Weakened targets',
     info: 'Void damage treats a Weakened target as if the Weaken were stronger: 15% becomes 25%, 30% becomes 35%, and 35% becomes 40%.',
@@ -1833,21 +1895,21 @@ export const SOURCES = [
   {
     id: 'snipers-mediation',
     code: 'sm',
-    cat: 'amplification',
-    name: "Sniper's Mediation",
+    cat: 'artifact',
+    name: "Sniper's Meditation",
     note: 'Sniper hit stacks',
     info: 'Sniper Rifle direct hits grant 2.8% / 5.7% / 9% / 12% / 15% increased damage at x1–x5.',
     detail: 'Sniper Rifles only. Refreshes on hits.',
-    icon: pic('Solo Operative'),
+    icon: pic("Sniper's Meditation"),
     color: C.amp,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (2.8%)', 'x2 (5.7%)', 'x3 (9%)', 'x4 (12%)', 'x5 (15%)'], initial: 5 },
+    stacks: { input: { min: 1, max: 5, step: 1, label: 'hits' }, initial: 5 },
     bonus: stackPick([0.028, 0.057, 0.09, 0.12, 0.15]),
   },
   {
     id: 'solo-operative',
     code: 'so',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Solo Operative',
     note: 'Solo precision-kill stacks',
     info: 'While solo, precision kills grant 1.2% increased damage per stack, up to 30% at 25 stacks.',
@@ -1855,13 +1917,13 @@ export const SOURCES = [
     icon: pic('Solo Operative'),
     color: C.amp,
     kind: 'stacks',
-    stacks: { input: { min: 1, max: 25, step: 1, label: 'Stacks' }, initial: 25 },
+    stacks: { input: { min: 1, max: 25, step: 1, label: 'stacks', prefix: 'x' }, initial: 25 },
     bonus: (_state, count) => 0.012 * Math.max(0, Math.min(25, Math.round(count))),
   },
   {
     id: 'targeting-autoloader',
     code: 'tal',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Targeting Autoloader',
     note: 'Auto Rifle kill stacks',
     info: 'Defeating combatants with an Auto Rifle grants 10% / 13% / 16% / 18% / 20% increased damage at x1–x5.',
@@ -1869,69 +1931,74 @@ export const SOURCES = [
     icon: pic('Targeting Autoloader'),
     color: C.amp,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1 (10%)', 'x2 (13%)', 'x3 (16%)', 'x4 (18%)', 'x5 (20%)'], initial: 5 },
+    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1', 'x2', 'x3', 'x4', 'x5'], initial: 5, label: 'stacks' },
     bonus: stackPick([0.10, 0.13, 0.16, 0.18, 0.20]),
   },
   {
     id: 'torch',
     code: 'tor',
-    cat: 'amplification',
+    cat: 'artifact',
     name: 'Torch',
     note: 'Radiant vs Stasis/Strand debuffs',
-    info: 'While Radiant, non-boss combatants affected by Stasis or Strand debuffs take 1.2% increased damage per stack, up to 30% at 25 stacks.',
-    detail: 'Non-boss only. Debuffs: Slow, Freeze, Sever, Suspend, Unravel.',
+    info: 'While Radiant, non-boss combatants affected by Stasis or Strand debuffs take 5% increased damage. Stasis Crystals and Tangles take 20%.',
+    detail: 'Non-boss only. Debuffs: Slow, Freeze, Sever, Suspend, Unravel. Requires Radiant.',
     icon: pic('Torch'),
     color: C.amp,
-    kind: 'stacks',
-    stacks: { input: { min: 1, max: 25, step: 1, label: 'Stacks' }, initial: 25 },
+    kind: 'toggle',
+    mode: { key: 'target', options: ['debuffed', 'crystal'], labels: ['Debuffed combatant', 'Stasis Crystal / Tangle'], initial: 0 },
     targets: NO_BOSS,
-    bonus: (_state, count) => 0.012 * Math.max(0, Math.min(25, Math.round(count))),
+    bonus: (state, _count, target) => {
+      if (!isActive(SOURCE_BY_ID.radiant, state)) return 0;
+      if (Number(state[modeKeyFor('torch')]) !== 1) return 0.05;
+      return target === 'construct' ? 0.20 : 0;
+    },
   },
   {
     id: 'skyburners-oath',
     code: 'sko',
-    cat: 'amplification',
+    cat: 'exotics',
     name: "Skyburner's Oath",
-    note: '18% vs Cabal',
-    info: 'Deals 18% increased damage against Cabal combatants.',
+    note: '11% vs Cabal',
+    info: 'Deals 11% increased damage against Cabal combatants.',
     detail: 'Exotic Scout Rifle intrinsic. Faction-specific, applies to any rank of that faction.',
     icon: pic("Skyburner's Oath"),
-    color: C.amp,
+    color: C.exotic,
     kind: 'toggle',
-    bonus: pick(0.18),
+    bonus: pick(0.11),
   },
   {
     id: 'vexcalibur',
     code: 'vex',
-    cat: 'amplification',
+    cat: 'exotics',
     name: 'Vexcalibur',
     note: '25% vs Vex',
     info: 'Deals 25% increased damage against Vex combatants.',
     detail: 'Exotic Glaive intrinsic. Faction-specific, applies to any rank of that faction.',
     icon: pic('Vexcalibur'),
-    color: C.amp,
+    color: C.exotic,
     kind: 'toggle',
     bonus: pick(0.25),
   },
   {
     id: 'slayers-fang',
     code: 'sf',
-    cat: 'amplification',
+    cat: 'exotics',
     name: "Slayer's Fang",
-    note: '10% vs Fallen and Scorn',
-    info: 'Deals 10% increased damage against Fallen and Scorn combatants.',
-    detail: 'Exotic Shotgun intrinsic. Faction-specific, applies to any rank of that faction.',
+    note: 'Nightsworn Sight vs Fallen and Scorn',
+    info: 'While Nightsworn Sight is active, deals 10% increased damage against Fallen and Scorn combatants. Nightsworn Sight also grants +15% precision damage.',
+    detail: 'Nightsworn Sight lasts 7 seconds after a kill or Void Breach pickup. The 15% precision damage is not modelled separately here.',
     icon: pic("Slayer's Fang"),
-    color: C.amp,
+    color: C.exotic,
     kind: 'toggle',
     bonus: pick(0.10),
   },
 
-  /* Exotic Intrinsics */
+  /* Exotics */
   {
     id: 'lucky-pants',
     code: 'lp',
     cat: 'exotics',
+    classes: ['hunter'],
     name: 'Lucky Pants',
     note: 'Hand Cannon direct-impact stacks',
     info: 'Illegally Modded Holster grants 45% increased Hand Cannon direct-impact damage per stack, up to 450% at 10 stacks.',
@@ -1939,7 +2006,7 @@ export const SOURCES = [
     icon: pic('Lucky Pants'),
     color: C.exotic,
     kind: 'stacks',
-    stacks: { input: { min: 1, max: 10, step: 1, label: 'Stacks' }, initial: 10 },
+    stacks: { input: { min: 1, max: 10, step: 1, label: 'stacks', prefix: 'x' }, initial: 10 },
     bossScale: 0.67,
     bonus: (_state, count) => 0.45 * Math.max(0, Math.min(10, Math.round(count))),
   },
@@ -1947,6 +2014,7 @@ export const SOURCES = [
     id: 'peacekeepers',
     code: 'pk',
     cat: 'exotics',
+    classes: ['titan'],
     name: 'Peacekeepers',
     note: 'SMG impact stacks',
     info: 'SMG hits grant 5% increased SMG impact damage per stack, up to 100% at 20 stacks.',
@@ -1954,7 +2022,7 @@ export const SOURCES = [
     icon: pic('Peacekeepers'),
     color: C.exotic,
     kind: 'stacks',
-    stacks: { input: { min: 1, max: 20, step: 1, label: 'Stacks' }, initial: 20 },
+    stacks: { input: { min: 1, max: 20, step: 1, label: 'stacks', prefix: 'x' }, initial: 20 },
     bossScale: 0.67,
     bonus: (_state, count) => 0.05 * Math.max(0, Math.min(20, Math.round(count))),
   },
@@ -1962,6 +2030,7 @@ export const SOURCES = [
     id: 'mechaneers-tricksleeves',
     code: 'mt',
     cat: 'exotics',
+    classes: ['hunter'],
     name: "Mechaneer's Tricksleeves",
     note: 'Sidearm damage while critical',
     info: 'Readying a Sidearm at critical health grants 100% increased Sidearm damage.',
@@ -1971,6 +2040,135 @@ export const SOURCES = [
     kind: 'toggle',
     bonus: pick(1.00),
   },
+  {
+    id: 'foetracer',
+    code: 'foe',
+    cat: 'exotics',
+    classes: ['hunter'],
+    name: 'Foetracer',
+    note: 'Hunter exotic · grants x4 surge',
+    info: 'Dealing ability damage to an Elite, Miniboss, Champion or Boss grants x4 Weapon Surge matching the ability element for 16 seconds.',
+    detail: 'The buff is not refreshable. Killing the highlighted target with a matching-element weapon spawns an Elemental pickup. Spirit of the Foetracer grants the same x4 surge.',
+    icon: pic('Foetracer'),
+    color: C.exotic,
+    kind: 'toggle',
+    surgeGrant: 4,
+  },
+  {
+    id: 'spirit-of-the-foetracer',
+    code: 'sfo',
+    cat: 'exotics',
+    classes: ['hunter'],
+    name: 'Spirit of the Foetracer',
+    note: 'Prismatic class item · grants x4 surge',
+    info: 'Grants x4 Weapon Surge matching the ability element for 16 seconds after damaging a powerful target with an ability.',
+    detail: 'Spirit of the Foetracer on the Relativism class item. Same effect as Foetracer.',
+    icon: pic('Spirit of the Foetracer'),
+    color: C.exotic,
+    kind: 'toggle',
+    surgeGrant: 4,
+  },
+  {
+    id: 'frost-ee5',
+    code: 'fee',
+    cat: 'exotics',
+    classes: ['hunter'],
+    name: 'Fr0st-EE5',
+    note: 'Frost Armor · grants x3 Stasis surge',
+    info: 'While Frost Armor is active, grants x3 Stasis Weapon Surge.',
+    detail: 'Sprinting maintains Frost Armor. The surge lasts as long as Frost Armor is active.',
+    icon: pic('Fr0st-EE5'),
+    color: C.exotic,
+    kind: 'toggle',
+    surgeGrant: 3,
+  },
+  {
+    id: 'doom-fang-pauldron',
+    code: 'dfp',
+    cat: 'exotics',
+    classes: ['titan'],
+    name: 'Doom Fang Pauldron',
+    note: 'Void kills · grants up to x4 Void surge',
+    info: 'Void kills grant x1 Void Weapon Surge per 2 kills, up to x4. A Void powered-melee kill grants x4 instantly.',
+    detail: 'Select the surge tier you have reached.',
+    icon: pic('Doom Fang Pauldron'),
+    color: C.exotic,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4], labels: ['x1', 'x2', 'x3', 'x4'], initial: 4, label: 'surge' },
+    surgeGrant: (state) => stacksIn(state, 'doom-fang-pauldron') || 4,
+  },
+  {
+    id: 'eternal-warrior',
+    code: 'ew',
+    cat: 'exotics',
+    classes: ['titan'],
+    name: 'Eternal Warrior',
+    note: 'Arc kills · grants up to x4 Arc surge',
+    info: 'Arc kills grant x1 Arc Weapon Surge per 2 kills, up to x4. Fists of Havoc ending grants x4 for 30 seconds.',
+    detail: 'Select the surge tier you have reached.',
+    icon: pic('Eternal Warrior'),
+    color: C.exotic,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4], labels: ['x1', 'x2', 'x3', 'x4'], initial: 4, label: 'surge' },
+    surgeGrant: (state) => stacksIn(state, 'eternal-warrior') || 4,
+  },
+  {
+    id: 'spirit-of-the-eternal-warrior',
+    code: 'sew',
+    cat: 'exotics',
+    classes: ['titan'],
+    name: 'Spirit of the Eternal Warrior',
+    note: 'Prismatic class item · grants x4 surge',
+    info: 'Grants x4 Weapon Surge matching the Super element for 30 seconds when your Super ends.',
+    detail: 'Spirit of the Eternal Warrior on the Stoicism class item.',
+    icon: pic('Spirit of the Eternal Warrior'),
+    color: C.exotic,
+    kind: 'toggle',
+    surgeGrant: 4,
+  },
+  {
+    id: 'mantle-of-battle-harmony',
+    code: 'mbh',
+    cat: 'exotics',
+    classes: ['warlock'],
+    name: 'Mantle of Battle Harmony',
+    note: 'Super charged · grants x4 surge',
+    info: 'Matching-element weapon kills while your Super is charged grant x4 matching Weapon Surge for 11 seconds. Casting your Super grants x4 surge for all five elements for 10 seconds.',
+    detail: 'Also grants Harmonic Munitions for 15 seconds after casting your Super.',
+    icon: pic('Mantle of Battle Harmony'),
+    color: C.exotic,
+    kind: 'toggle',
+    surgeGrant: 4,
+  },
+  {
+    id: 'sanguine-alchemy',
+    code: 'sa',
+    cat: 'exotics',
+    classes: ['warlock'],
+    name: 'Sanguine Alchemy',
+    note: 'Rift or Well · grants x4 surge',
+    info: 'While inside any Rift or Well of Radiance, grants x4 Weapon Surge matching your Super element.',
+    detail: 'Swapping to Sanguine Alchemy in combat disables its effects for 10 seconds.',
+    icon: pic('Sanguine Alchemy'),
+    color: C.exotic,
+    kind: 'toggle',
+    surgeGrant: 4,
+  },
+  {
+    id: 'ballidorse-wrathweavers',
+    code: 'bw',
+    cat: 'exotics',
+    classes: ['warlock'],
+    name: 'Ballidorse Wrathweavers',
+    note: 'Stasis · grants x2 or x4 surge',
+    info: 'Frostpulse grants x2 Stasis Weapon Surge. The Winter\'s Wrath heavy attack grants allies x4 for 15 seconds, and the Super ending grants you x4 for 11 seconds.',
+    detail: 'Select the trigger you want to model.',
+    icon: pic('Ballidorse Wrathweavers'),
+    color: C.exotic,
+    kind: 'toggle',
+    mode: { key: 'trigger', options: ['pulse', 'super'], labels: ['Frostpulse (x2)', "Winter's Wrath (x4)"], initial: 1 },
+    surgeGrant: (state) => (Number(state[modeKeyFor('ballidorse-wrathweavers')]) === 0 ? 2 : 4),
+  },
 
   /* World & Activity */
   {
@@ -1978,8 +2176,8 @@ export const SOURCES = [
     code: 'asg',
     cat: 'activity',
     name: 'Activity Surge',
-    note: '25% activity damage boost',
-    info: 'Activity surges grant 25% increased damage.',
+    note: '25% elemental activity boost',
+    info: 'Activity Surge or the Elemental Surge boon grants 25% increased matching-element damage.',
     detail: 'Stacks with Armor Surges. Does not stack with Overcharge; the activity group keeps the highest.',
     icon: pic('Weapon Surge'),
     color: C.activity,
@@ -2000,6 +2198,99 @@ export const SOURCES = [
     kind: 'toggle',
     group: 'activity',
     bonus: pick(0.25),
+  },
+  {
+    id: 'full-throttle',
+    code: 'ft',
+    cat: 'activity',
+    name: 'Full Throttle',
+    note: 'Boon · 1% per stack, up to 100%',
+    info: 'Kills grant Full Throttle stacks. Each stack grants 1% increased damage, up to 100% at 100 stacks.',
+    detail: 'On death, stacks drop to 0 / 10 / 40 at the 0–9 / 10–39 / 40–100 thresholds. The melee portion is additive with other melee damage bonuses.',
+    glyph: 'activity',
+    color: C.activity,
+    kind: 'stacks',
+    stacks: { input: { min: 0, max: 100, step: 1, label: 'stacks', prefix: 'x' }, initial: 100 },
+    bonus: (_state, count) => 0.01 * Math.max(0, Math.min(100, Math.round(count))),
+  },
+  {
+    id: 'heavyweight',
+    code: 'hw',
+    cat: 'activity',
+    name: 'Heavyweight',
+    note: 'Boon · Power weapons only',
+    info: 'Heavyweight grants 100% increased Power weapon damage.',
+    detail: 'Also grants 1.5x Power Ammo progress. Power weapons only.',
+    glyph: 'activity',
+    color: C.activity,
+    kind: 'toggle',
+    bonus: pick(1.00),
+  },
+  {
+    id: 'shot-caller',
+    code: 'sc',
+    cat: 'activity',
+    name: 'Shot Caller',
+    note: 'Boon · Special and Power weapons',
+    info: 'After 3 Primary Ammo precision hits within 2 seconds, grants Shot Caller for 15 seconds: 20% increased Special and Power weapon damage.',
+    detail: 'Also grants 20% damage resistance. Special and Power weapons only.',
+    glyph: 'activity',
+    color: C.activity,
+    kind: 'toggle',
+    bonus: pick(0.20),
+  },
+  {
+    id: 'air-superiority',
+    code: 'asu',
+    cat: 'activity',
+    name: 'Air Superiority',
+    note: 'Boon · while airborne',
+    info: 'While airborne, grants 30% increased weapon and ability damage.',
+    detail: 'The negative Air Superiority modifier instead increases airborne combatant damage; this is the positive boon.',
+    glyph: 'activity',
+    color: C.activity,
+    kind: 'toggle',
+    bonus: pick(0.30),
+  },
+  {
+    id: 'slayer',
+    code: 'sly',
+    cat: 'activity',
+    name: 'Slayer',
+    note: 'Boon · most kills in fireteam',
+    info: 'The Guardian with the most kills in the fireteam gains 15% increased weapon and ability damage.',
+    detail: 'Only one Guardian can hold Slayer.',
+    glyph: 'activity',
+    color: C.activity,
+    kind: 'toggle',
+    bonus: pick(0.15),
+  },
+  {
+    id: 'carousel-of-pain',
+    code: 'cop',
+    cat: 'activity',
+    name: 'Carousel of Pain',
+    note: 'Boon · rotating element',
+    info: 'Grants 30% increased damage matching the currently selected element. The element rotates Arc → Solar → Void every 30 seconds.',
+    detail: 'Only the rotating element receives the bonus.',
+    glyph: 'activity',
+    color: C.activity,
+    kind: 'toggle',
+    bonus: pick(0.30),
+  },
+  {
+    id: 'focused-fire',
+    code: 'fof',
+    cat: 'activity',
+    name: 'Focused Fire',
+    note: 'Direct damage up, splash down',
+    info: 'Focused Fire increases direct/impact damage by 20–40% but decreases indirect/explosive damage by 30–50%.',
+    detail: 'Set the direct-damage bonus for your weapon. The splash/AoE reduction is not modelled by this weapon-damage calculator.',
+    glyph: 'activity',
+    color: C.activity,
+    kind: 'stacks',
+    stacks: { input: { min: 20, max: 40, step: 1, label: 'direct bonus' }, initial: 30 },
+    bonus: (_state, count) => Math.max(20, Math.min(40, Math.round(count))) / 100,
   },
 ];
 
@@ -2096,9 +2387,42 @@ export const expandingAbyssGain = (state) => {
   return (1 + after / 100) / (1 + before / 100) - 1;
 };
 
+/** A source's surge grant, which may depend on its mode or stacks. */
+export const surgeGrantFor = (source, state) => (
+  typeof source.surgeGrant === 'function' ? source.surgeGrant(state) : source.surgeGrant
+);
+
+/** Highest raw Weapon Surge tier: the manual card or an active surge-granting source. */
+export const surgeTier = (state) => {
+  if (!state) return 0;
+  let tier = stacksIn(state, 'weapon-surge');
+  for (const source of SOURCES) {
+    if (!source.surgeGrant || !isActive(source, state)) continue;
+    tier = Math.max(tier, surgeGrantFor(source, state));
+  }
+  return tier;
+};
+
+export const highestSurgeProvider = (state) => {
+  let best = null;
+  for (const source of SOURCES) {
+    if (!source.surgeGrant || !isActive(source, state)) continue;
+    const tier = surgeGrantFor(source, state);
+    if (!best || tier > best.tier) best = { source, tier };
+  }
+  return best;
+};
+
+export const surgeBonusFor = (tier) => {
+  if (!tier) return 0;
+  const n = Math.max(1, Math.min(4, Math.round(tier)));
+  return [0.10, 0.17, 0.22, 0.25][n - 1] ?? 0;
+};
+
 export const isActive = (source, state) => {
   if (!state) return false;
   if (source.id === 'weaken') return weakenTier(state) > 0;
+  if (source.id === 'weapon-surge') return surgeTier(state) > 0;
   if (source.kind === 'stat') return true;
   const value = state[stateKey(source)];
   if (source.kind === 'stacks') return stacksIn(state, stateKey(source)) > 0;
@@ -2128,6 +2452,15 @@ export const blockerOf = (source, state) => {
 
 export const appliesTo = (source, target) => (source.targets ?? ALL).includes(target.id);
 
+export const matchesClass = (source, classId) => !source.classes || source.classes.includes(classId);
+
+/** Target-specific exceptions that are not simple blocking (Well overrides Radiant vs Champions). */
+const blockedForTarget = (source, state, target) => (
+  source.id === 'radiant'
+  && target === 'champion'
+  && isActive(SOURCE_BY_ID['well-of-radiance'], state)
+);
+
 const countFor = (source, state) => {
   if (source.kind === 'stat') return Number(state[stateKey(source)]) || 0;
   if (source.kind === 'stacks') return stacksIn(state, stateKey(source));
@@ -2144,8 +2477,8 @@ export const valueAt = (source, state, count, target = 'boss') => {
 };
 
 /** Base and enhanced display values for the details dialog. */
-export const valuesFor = (source, state) => {
-  const count = countFor(source, state);
+export const valuesFor = (source, state, countOverride) => {
+  const count = countOverride ?? countFor(source, state);
   const result = {};
   for (const target of TARGETS) {
     const baseState = { ...state, __enhanced: false };
@@ -2228,6 +2561,7 @@ const bestInGroup = (state, group, target) => {
   let best = null;
   for (const source of SOURCES) {
     if (source.group !== group || !isActive(source, state) || isBlocked(source, state)) continue;
+    if (blockedForTarget(source, state, target)) continue;
     const bonus = valueAt(source, state, countFor(source, state), target);
     if (bonus <= 0) continue;
     if (!best || bonus > best.bonus) best = { source, bonus };
@@ -2250,6 +2584,7 @@ export const compute = (state) => {
 
     for (const source of SOURCES) {
       if (!isActive(source, state) || isBlocked(source, state)) continue;
+      if (blockedForTarget(source, state, target.id)) continue;
       if (source.modifierOnly) continue;
       const bonus = valueAt(source, state, countFor(source, state), target.id);
       if (bonus <= 0) continue;

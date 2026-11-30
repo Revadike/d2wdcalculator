@@ -1123,8 +1123,16 @@ html[data-theme='light'] .facet {
   min-width: 0;
 }
 
+.number__prefix {
+  margin-right: -3px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
 .number__input {
-  width: 82px;
+  width: 72px;
   height: 26px;
   padding: 0 8px;
   border-radius: 7px;
@@ -1930,17 +1938,6 @@ html[data-theme='light'] .facet {
   position: relative;
 }
 
-.card__enh {
-  position: absolute;
-  right: 52px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--gold);
-  font-size: 0.88rem;
-  font-weight: 800;
-  pointer-events: none;
-}
-
 .stacks--mode {
   margin-top: -2px;
 }
@@ -2012,9 +2009,5 @@ html[data-theme='light'] .facet {
   .targets,
   .target-options {
     grid-template-columns: 1fr;
-  }
-
-  .card__enh {
-    right: 46px;
   }
 }

@@ -4,18 +4,21 @@ A lightweight Destiny 2 PvE weapon damage increase calculator with accurate stac
 
 - Live site: [revadike.github.io/d2wdcalculator](https://revadike.github.io/d2wdcalculator/)
 - Stacking reference: [Stacking Damage Buffs Guide](https://docs.google.com/spreadsheets/d/1i1KUwgVkd8qhwYj481gkV9sZNJQCE-C3Q-dpQutPCi4/edit) by **Court**
-- Reference data: [Destiny Data Compendium](https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit) and the [Owl Sector](https://owlsector.net) glossary export
+- Reference data: [Destiny Data Compendium](https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit)
 
 ## Features
 
-- **Damage sources:** General, Weapon Perks, Origin Traits, Global Debuffs, Empowering Buffs, Weapon Surges, Amplification, Exotic Intrinsics and World & Activity.
+- **Damage sources:** General, Global Debuffs, Empowering Buffs, Weapon Surges, Weapon Perks, Origin Traits, Exotics, Artifact and World & Activity.
 - **Six targets:** Bosses (default hero), Minors, Majors, Champions/Minibosses, Combatant Shields and Constructs & Vehicles.
 - **One-click target switching:** click a smaller target card to promote it to the hero; Boss stays the default.
-- **Enhanced by default:** a single Base / Enhanced switch changes every perk at once; cards with different enhanced values show a gold `↑` badge, and Details lists both values.
+- **Enhanced by default:** a single Base / Enhanced switch changes every perk at once; Details lists both base and enhanced values. Source cards stay compact and show option labels without damage values.
 - **Enemy-aware sources:** Weapons Stat, Kinetic Intrinsic, Vorpal Weapon, Redirection, Deconstruct and Häkke Breach Armaments change with the selected rank or construct type.
 - **Shield and construct selects:** the shield element (Kinetic / non-matching / matching) and construct family drive the shield and construct totals.
 - **Stacking rules:** Global Debuffs, Empowering Buffs, Weapon Surges and Activity Surges keep only their strongest source; Armor Surges and Activity Surges multiply separately; Overcharge and Activity Surge never stack.
 - **Weaken:** one card selects the 15 % / 30 % / 35 % tier, or an active source grants it (Demoralize and Withering Gaze 15 %; Tractor Cannon, Felwinter's Helm, Fafnir and Moebius Tether 30 %; Deadfall Tether 35 %).
+- **Weapon Surges:** one card selects 1–3 armor surge mods; exotic and artifact sources such as Foetracer, Fr0st-EE5, Doom Fang Pauldron, Eternal Warrior, Mantle of Battle Harmony, Sanguine Alchemy, Ballidorse Wrathweavers, That Fresh Bullets Smell and Void Weapon Channeling grant higher tiers, including the x4 25 % tier.
+- **Exotics class filter:** the Exotics group has Hunter / Titan / Warlock facet filters like the DR calculator.
+- **Activity modifiers:** Full Throttle, Heavyweight, Shot Caller, Air Superiority, Slayer, Carousel of Pain and Focused Fire are modelled as separate multiplicative boons (Focused Fire's splash penalty is noted, not applied). Elemental Overdrive is its own buff, not a Weapon Surge.
 - **Expanding Abyss:** raises Weaken for Void damage (15→25 %, 30→35 %, 35→40 %); it does not affect Divinity.
 - **Divinity:** its Vex Cage is a separate Global Debuff, not Weaken (15 % for all sources, 30 % for Divinity itself), and it overrides Particle Reconstruction.
 - **Search, category chips, Active filter, shareable links, dark/light theme and responsive layout.**
@@ -43,17 +46,26 @@ Open the URL that `serve` prints. Any static file server works.
   any 30 %+ Weaken; a 15 % Weaken can still be lower than Particle.
 - **Separate surge buckets:** Armor/Exotic/Artifact surges share one bucket;
   Activity Surge is separate and stacks with it. Overcharge shares the activity
-  bucket with Activity Surge.
+  bucket with Activity Surge. Armor surge mods stop at x3 (22 %); the x4 25 %
+  tier comes from exotic/artifact sources.
+- **Radiant:** 20 % normally, 30 % against Champions. Well of Radiance's 25 %
+  overrides the 30 % against Champions.
+- **Activity boons:** Full Throttle (1 % per stack, up to 100 %), Heavyweight
+  (100 % Power), Shot Caller (20 % Special/Power), Air Superiority (30 % while
+  airborne), Slayer (15 %), Carousel of Pain (30 % matching rotating element)
+  and Focused Fire (20–40 % direct, with a splash penalty noted) multiply with
+  everything else.
 - **Melee:** melee bonuses are additive with each other, then multiply with the
   rest.
 - **Weapons Stat:** Primary/Special weapons gain 0.15 % per point, Heavy weapons
   0.10 %. Points 0–100 apply to Minors and Majors; points 101–200 apply to
-  Bosses and — per this calculator — Champions/Minibosses. Shields and
-  constructs use the boss formula as a documented approximation.
+  Bosses only. Champions/Minibosses, shields and constructs receive no Weapons
+  Stat bonus.
 - **Kinetic Intrinsic:** Primary +10 %, Special +15 % against non-boss
   combatants, shields and most vehicles; Bosses do not take it.
 - **Vorpal Weapon:** Primary +20 %, Special +15 %, Heavy +10 % against
   Champions/Minibosses, Bosses and vehicles.
+- **Deconstruct:** 40 % against constructs and vehicles only.
 - **Shield damage type:** against combatant shields, non-matching elemental
   damage is +100 % over Kinetic and matching elemental damage is +200 %.
 - **Enhanced values** are the compendium's `↑` values. Switch to Base to compare.

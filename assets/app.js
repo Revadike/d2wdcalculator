@@ -8,6 +8,7 @@ import {
   SOURCE_BY_ID,
   CATEGORIES,
   CATEGORY_BY_ID,
+  CLASSES,
   TARGETS,
   TARGET_BY_ID,
   SHIELD_TYPES,
@@ -21,6 +22,7 @@ import {
   valueAt,
   valuesFor,
   appliesTo,
+  matchesClass,
   groupLeader,
   blockerOf,
   stacksIn,
@@ -28,6 +30,9 @@ import {
   expandedWeaken,
   highestWeakenProvider,
   expandingAbyssGain,
+  surgeTier,
+  highestSurgeProvider,
+  surgeGrantFor,
   stateKey,
   modeKey,
   modeIndex,
@@ -47,7 +52,7 @@ const GLYPHS = {
   debuff: '<path d="m12 3.4 2.2 5.8 5.8 2.2-5.8 2.2L12 19.4l-2.2-5.8L4 11.4l5.8-2.2z"/><path d="M18.4 17.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>',
   empowering: '<path d="M12 3.2c3 3.9 5 5.9 5 8.8a5 5 0 0 1-10 0c0-1.8.8-3.3 2-4.5.4 1.2 1 1.8 1.6 2 .3-2.2.3-4.3 1.4-6.3Z"/><path d="M12 15.4a2.2 2.2 0 0 0 2.2-2.2c0-1.1-.7-1.9-2.2-3.4-1.5 1.5-2.2 2.3-2.2 3.4A2.2 2.2 0 0 0 12 15.4Z"/>',
   surge: '<path d="M13.4 2.6 5 13.4h5.2L9.8 21.4 18.4 10h-5.4z"/>',
-  amplification: '<path d="M4 18 12 4l8 14"/><path d="M7.4 13.4h9.2"/><path d="M12 8.6v9.8"/>',
+  artifact: '<path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="M12 7.2v9.6M8.4 9.4l7.2 5.2M15.6 9.4l-7.2 5.2"/>',
   exotic: '<path d="M12 3.4 20.6 12 12 20.6 3.4 12z"/><path d="M12 8.2v7.6M8.2 12h7.6"/>',
   activity: '<path d="M12 4.2 21 20H3z"/><path d="M12 10.2v4.2M12 17.2h.01"/>',
   search: '<circle cx="11" cy="11" r="6.2"/><path d="m15.6 15.6 4.4 4.4"/>',
@@ -140,7 +145,7 @@ const loadState = () => {
 const loaded = loadState();
 let state = loaded.state;
 let memory = {};
-const filter = { q: '', cat: loaded.shared ? 'active' : 'all' };
+const filter = { q: '', cat: loaded.shared ? 'active' : 'all', classId: '' };
 const haystacks = {};
 let selectedTarget = 'boss';
 let pinned = new Set();
@@ -199,6 +204,7 @@ const displayCount = (source) => {
   const key = stateKey(source);
   if (source.kind === 'stat') return Number(state[key] ?? source.stat.initial);
   if (source.id === 'weaken') return weakenTier(state);
+  if (source.id === 'weapon-surge') return surgeTier(state);
   if (source.kind !== 'stacks') return 0;
   if (isActive(source, state)) return stacksIn(state, key);
   const remembered = memory[source.id];
@@ -206,17 +212,26 @@ const displayCount = (source) => {
 };
 
 const weakenFloor = () => highestWeakenProvider(state)?.tier ?? 0;
+const surgeFloor = () => highestSurgeProvider(state)?.tier ?? 0;
 
-const optionDisabled = (source, option) => source.id === 'weaken' && option < weakenFloor();
+const optionDisabled = (source, option) => (
+  (source.id === 'weaken' && option < weakenFloor())
+  || (source.id === 'weapon-surge' && option < surgeFloor())
+);
 
 const stackLabel = (source) => {
   if (source.kind === 'stat') return source.stat.input.label;
-  if (source.id === 'weaken') return 'Weaken';
+  if (source.stacks.label) return source.stacks.label;
   if (source.stacks.input) return source.stacks.input.label;
   return 'Stacks';
 };
 
-const stackOption = (source, option, index) => source.stacks.labels?.[index] ?? option;
+/** Options carry their effect values in the data; cards stay compact. */
+const cleanLabel = (label) => String(label ?? '')
+  .replace(/\s*\([^)]*(?:%|×|\+\s*\d|x\s*\d)[^)]*\)/gi, '')
+  .trim();
+
+const stackOption = (source, option, index) => cleanLabel(source.stacks.labels?.[index] ?? option);
 
 const sourceInput = (source) => (source.kind === 'stat' ? source.stat.input : source.stacks.input);
 
@@ -228,8 +243,9 @@ const modeLabelFor = (source) => {
     ammo: 'Ammo type',
     weapon: 'Weapon',
     type: 'Type',
-    weight: 'Weapon weight',
     cage: 'Cage',
+    trigger: 'Trigger',
+    target: 'Target',
   }[source.mode.key] ?? 'Mode';
 };
 
@@ -244,14 +260,6 @@ const cardTargetId = (source) => {
 };
 
 const targetValue = (source, count = displayCount(source)) => valueAt(source, state, count, cardTargetId(source));
-
-const enhancedDiffers = (source) => {
-  const count = displayCount(source);
-  const target = cardTargetId(source);
-  const base = valueAt(source, { ...state, __enhanced: false }, count, target);
-  const enhanced = valueAt(source, { ...state, __enhanced: true }, count, target);
-  return Math.abs(base - enhanced) > 1e-9;
-};
 
 /* Persistence & sharing */
 
@@ -294,8 +302,10 @@ const iconHTML = (source) => {
 const numberHTML = (source) => {
   const input = sourceInput(source);
   const label = stackLabel(source);
+  const prefix = input.prefix ? `<span class="number__prefix" aria-hidden="true">${esc(input.prefix)}</span>` : '';
   return `<span class="stacks__label">${esc(label)}</span>
     <span class="number">
+      ${prefix}
       <input id="value-${source.id}" name="value-${source.id}" class="number__input" data-role="number" type="number" inputmode="numeric" min="${input.min}" max="${input.max}" step="${input.step}" value="${displayCount(source)}" aria-label="${esc(label)}">
       <button type="button" class="number__max" data-role="max" aria-label="Set ${esc(source.name)} to maximum">Max</button>
     </span>`;
@@ -318,7 +328,7 @@ const modeHTML = (source) => {
   const label = modeLabelFor(source);
   return `<span class="stacks__label">${esc(label)}</span>
     <select id="mode-${source.id}" name="mode-${source.id}" class="select select--mode" data-role="mode-select" aria-label="${esc(label)}">
-      ${source.mode.options.map((option, index) => `<option value="${index}"${index === current ? ' selected' : ''}>${esc(source.mode.labels?.[index] ?? option)}</option>`).join('')}
+      ${source.mode.options.map((option, index) => `<option value="${index}"${index === current ? ' selected' : ''}>${esc(cleanLabel(source.mode.labels?.[index] ?? option))}</option>`).join('')}
     </select>`;
 };
 
@@ -338,7 +348,6 @@ const cardHTML = (source) => {
         <span class="card__note">${esc(source.note ?? '')}</span>
       </span>
       <span class="card__value" data-role="value">0%</span>
-      <span class="card__enh" data-role="enh" hidden>↑</span>
       ${isStat ? '' : '<span class="switch" aria-hidden="true"></span>'}`;
   const main = isStat
     ? `<div class="card__main card__main--stat">${body}</div>`
@@ -348,6 +357,24 @@ const cardHTML = (source) => {
     ${main}
     <div class="card__extra">${extra}</div>
   </article>`;
+};
+
+const classFacetHTML = (category, entry) => `<button class="facet facet--class" type="button"
+    data-class="${entry.id}" aria-pressed="false" aria-controls="group-${category.id}"
+    title="${esc(entry.name)}" aria-label="${esc(entry.name)}">
+    <img src="${esc(entry.icon)}" alt="" aria-hidden="true">
+  </button>`;
+
+const facetsHTML = (category) => {
+  if (!(category.facets ?? []).includes('class')) return '';
+  return `<div class="group__filters" data-role="filters" data-cat="${category.id}" role="group" aria-label="Filter ${esc(category.name)}">
+      <div class="facets" role="group" aria-label="Class">
+        ${CLASSES.map((entry) => classFacetHTML(category, entry)).join('')}
+      </div>
+      <span class="group__filters-divider" data-role="clear-divider" aria-hidden="true" hidden></span>
+      <button class="group__filters-clear" type="button" data-role="clear-filters"
+        aria-controls="group-${category.id}" aria-label="Clear class filter" title="Clear class filter" hidden>${svg('close')}</button>
+    </div>`;
 };
 
 const groupHTML = (category) => {
@@ -364,6 +391,7 @@ const groupHTML = (category) => {
         <span class="group__chevron">${svg('chevron')}</span>
       </span>
     </button>
+    ${facetsHTML(category)}
     <div class="cards" id="group-${category.id}">${list.map(cardHTML).join('')}</div>
     <p class="group__empty" data-role="group-empty" hidden></p>
   </section>`;
@@ -407,7 +435,6 @@ const cacheRefs = () => {
       el,
       toggle: el.querySelector('[data-role="toggle"]'),
       value: el.querySelector('[data-role="value"]'),
-      enh: el.querySelector('[data-role="enh"]'),
       chip: el.querySelector('[data-role="chip"]'),
       segButtons: [...el.querySelectorAll('.seg__btn')],
       select: el.querySelector('[data-role="stack-select"]'),
@@ -422,6 +449,10 @@ const cacheRefs = () => {
       head: el.querySelector('.group__head'),
       count: el.querySelector('[data-role="catcount"]'),
       empty: el.querySelector('[data-role="group-empty"]'),
+      filters: el.querySelector('[data-role="filters"]'),
+      classButtons: [...el.querySelectorAll('.facet[data-class]')],
+      filterClear: el.querySelector('[data-role="clear-filters"]'),
+      filterClearDivider: el.querySelector('[data-role="clear-divider"]'),
     };
   });
   document.querySelectorAll('[data-target]').forEach((el) => {
@@ -480,6 +511,17 @@ const interactionChip = (source) => {
     return `Grants <strong>Weaken ${source.weakenGrant}%</strong>`;
   }
 
+  if (source.surgeGrant) {
+    const myTier = surgeGrantFor(source, state);
+    const tier = surgeTier(state);
+    if (tier > myTier) {
+      const top = highestSurgeProvider(state);
+      const name = top && top.tier === tier ? top.source.name : 'Manual Weapon Surge';
+      return `Overridden by <strong>${esc(name)} x${tier}</strong>`;
+    }
+    return `Grants <strong>Weapon Surge x${myTier}</strong>`;
+  }
+
   if (source.id === 'weaken') {
     const raw = weakenTier(state);
     const expanded = expandedWeaken(state);
@@ -492,6 +534,25 @@ const interactionChip = (source) => {
     if (leader) return `Weaken ${raw}% · Superseded by <strong>${esc(leader.source.name)}</strong>`;
     if (expanded > raw) return `${granted} · Void <strong>${expanded}%</strong>`;
     return granted;
+  }
+
+  if (source.id === 'weapon-surge') {
+    const tier = surgeTier(state);
+    const manual = stacksIn(state, 'weapon-surge');
+    const provider = highestSurgeProvider(state);
+    const granted = provider && provider.tier === tier && tier > manual
+      ? `Granted by <strong>${esc(provider.source.name)}</strong>`
+      : `Manual <strong>x${manual}</strong>`;
+    const leader = groupLeader(state, source, target.id);
+    if (leader) return `x${tier} · Superseded by <strong>${esc(leader.source.name)}</strong>`;
+    return granted;
+  }
+
+  if (source.id === 'radiant' && target.id === 'champion' && isActive(SOURCE_BY_ID['well-of-radiance'], state)) {
+    return 'Overridden by <strong>Well of Radiance</strong> vs Champions';
+  }
+  if (source.id === 'well-of-radiance' && target.id === 'champion' && isActive(SOURCE_BY_ID.radiant, state)) {
+    return 'Overrides <strong>Radiant</strong> vs Champions';
   }
 
   if (source.id === 'expanding-abyss') {
@@ -510,8 +571,15 @@ const interactionChip = (source) => {
   if (source.bossScale && target.id === 'boss') return 'Bosses take <strong>33%</strong> less';
   if (source.id === 'kinetic-intrinsic' && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
   if (source.id === 'vorpal-weapon' && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
+  if (source.id === 'redirection' && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
   if (source.group === 'melee') return 'Melee bonuses add together';
   if (source.id === 'shield-damage-type') return 'Shields only';
+  if (source.id === 'torch' && !isActive(SOURCE_BY_ID.radiant, state)) return 'Requires Radiant';
+  if (source.id === 'weapons-stat') {
+    if (target.id === 'boss') return 'Stat 101–200 only';
+    if (target.id === 'minor' || target.id === 'major') return 'Stat 0–100 only';
+    return 'No Weapons Stat bonus';
+  }
   return '';
 };
 
@@ -522,13 +590,16 @@ const updateCard = (source) => {
   const count = displayCount(source);
   const value = targetValue(source, count);
   const grant = source.weakenGrant;
+  const surge = source.surgeGrant ? surgeGrantFor(source, state) : 0;
 
   ref.el.classList.toggle('is-active', active);
-  ref.el.classList.toggle('is-zero', !grant && source.id !== 'expanding-abyss' && value <= 0);
+  ref.el.classList.toggle('is-zero', !grant && !surge && source.id !== 'expanding-abyss' && value <= 0);
   if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
   if (grant) {
     ref.value.textContent = `Weaken ${grant}%`;
+  } else if (surge) {
+    ref.value.textContent = `Surge x${surge}`;
   } else if (source.id === 'expanding-abyss') {
     const raw = weakenTier(state);
     const expanded = expandedWeaken(state);
@@ -536,14 +607,13 @@ const updateCard = (source) => {
   } else {
     ref.value.textContent = fmtPct(value);
   }
-  ref.value.classList.toggle('is-grant', Boolean(grant) || source.id === 'expanding-abyss');
-  ref.enh.hidden = !(state.__enhanced && enhancedDiffers(source));
+  ref.value.classList.toggle('is-grant', Boolean(grant) || Boolean(surge) || source.id === 'expanding-abyss');
 
   if (ref.number) ref.number.value = String(count);
   if (ref.select) ref.select.value = String(count);
   if (ref.mode) ref.mode.value = String(modeIndex(state, source));
   if (ref.max) {
-    const clear = canClear(source) && count > 0;
+    const clear = active && canClear(source) && count > 0;
     ref.max.textContent = clear ? 'Clear' : 'Max';
     ref.max.setAttribute('aria-label', clear ? `Clear ${source.name}` : `Set ${source.name} to maximum`);
   }
@@ -551,8 +621,11 @@ const updateCard = (source) => {
     const option = Number(button.getAttribute('data-n'));
     button.setAttribute('aria-pressed', option === count ? 'true' : 'false');
     button.disabled = optionDisabled(source, option);
-    if (button.disabled) button.title = `An active source grants Weaken ${weakenFloor()}%`;
-    else button.removeAttribute('title');
+    if (button.disabled) {
+      button.title = source.id === 'weapon-surge'
+        ? `An active source grants Weapon Surge x${surgeFloor()}`
+        : `An active source grants Weaken ${weakenFloor()}%`;
+    } else button.removeAttribute('title');
   });
 
   const chip = interactionChip(source);
@@ -560,10 +633,18 @@ const updateCard = (source) => {
   ref.chip.innerHTML = chip;
 };
 
+const matchesGroupFacets = (source) => {
+  if (filter.cat === 'active') return true;
+  const facets = CATEGORY_BY_ID[source.cat]?.facets ?? [];
+  if (!facets.includes('class')) return true;
+  if (cardActive(source)) return true;
+  return !filter.classId || matchesClass(source, filter.classId);
+};
+
 const updateGroup = (category) => {
   const group = groupRefs[category.id];
   if (!group) return;
-  const list = SOURCES.filter((source) => source.cat === category.id);
+  const list = SOURCES.filter((source) => source.cat === category.id).filter(matchesGroupFacets);
   const active = list.filter(cardActive).length;
   const visible = list.filter((source) => refs[source.id] && !refs[source.id].el.hidden).length;
   group.count.textContent = `${active}/${visible}`;
@@ -625,13 +706,43 @@ const paintChips = () => {
   });
 };
 
+const paintFacets = () => {
+  const show = filter.cat !== 'active';
+  CATEGORIES.forEach((category) => {
+    const group = groupRefs[category.id];
+    if (!group) return;
+    const hasFacets = (category.facets ?? []).includes('class');
+    if (group.filters) group.filters.hidden = !hasFacets || !show;
+    if (!hasFacets) return;
+    group.classButtons.forEach((button) => {
+      const id = button.getAttribute('data-class');
+      const entry = CLASSES.find((item) => item.id === id);
+      if (!entry) return;
+      const pressed = filter.classId === id;
+      button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      button.title = pressed ? `${entry.name} (click to clear)` : entry.name;
+      button.setAttribute('aria-label', entry.name);
+    });
+    if (group.filterClear) {
+      group.filterClear.hidden = !show || !filter.classId;
+      if (group.filterClearDivider) group.filterClearDivider.hidden = group.filterClear.hidden;
+    }
+  });
+};
+
 const paintChipCounts = () => {
+  const counts = {};
+  let all = 0;
+  SOURCES.forEach((source) => {
+    if (!matchesGroupFacets(source)) return;
+    counts[source.cat] = (counts[source.cat] ?? 0) + 1;
+    all += 1;
+  });
   document.querySelectorAll('[data-role="chip-count"]').forEach((el) => {
-    const cat = el.getAttribute('data-cat');
-    el.textContent = String(SOURCES.filter((source) => source.cat === cat).length);
+    el.textContent = String(counts[el.getAttribute('data-cat')] ?? 0);
   });
   const allCount = document.querySelector('[data-role="all-count"]');
-  if (allCount) allCount.textContent = String(SOURCES.length);
+  if (allCount) allCount.textContent = String(all);
 };
 
 const applyFilter = (expandGroups = false) => {
@@ -644,7 +755,7 @@ const applyFilter = (expandGroups = false) => {
     const inCat = filter.cat === 'active'
       ? cardActive(source) || pinned.has(source.id)
       : filter.cat === 'all' || source.cat === filter.cat;
-    const ok = inCat && (!query || haystack(source).includes(query));
+    const ok = inCat && matchesGroupFacets(source) && (!query || haystack(source).includes(query));
     ref.el.hidden = !ok;
     if (ok) visible += 1;
   });
@@ -674,6 +785,7 @@ const applyFilter = (expandGroups = false) => {
   document.getElementById('resultCount').textContent = `${visible} ${visible === 1 ? 'source' : 'sources'}`;
   CATEGORIES.forEach(updateGroup);
   paintChips();
+  paintFacets();
   paintChipCounts();
 };
 
@@ -691,6 +803,10 @@ const toggleSource = (source) => {
   if (source.kind === 'stat') return;
   if (source.id === 'weaken' && highestWeakenProvider(state)) {
     toast('Weaken is granted by an active source');
+    return;
+  }
+  if (source.id === 'weapon-surge' && highestSurgeProvider(state)) {
+    toast('Weapon Surge is granted by an active source');
     return;
   }
   if (isActive(source, state)) {
@@ -714,6 +830,7 @@ const toggleSource = (source) => {
 const setStack = (source, value) => {
   let next = value;
   if (source.id === 'weaken' && next > 0) next = Math.max(next, weakenFloor());
+  if (source.id === 'weapon-surge' && next > 0) next = Math.max(next, surgeFloor());
   if (next === 0) state[stateKey(source)] = 0;
   else {
     state[stateKey(source)] = next;
@@ -774,7 +891,7 @@ const openInfo = (id) => {
   }
 
   const bits = [category.name];
-  if (source.mode) bits.push(`${modeLabelFor(source)}: ${modeLabel(state, source)}`);
+  if (source.mode) bits.push(`${modeLabelFor(source)}: ${cleanLabel(modeLabel(state, source))}`);
   document.getElementById('dialogCat').textContent = bits.join(' · ');
   document.getElementById('dialogTitle').textContent = source.name;
 
@@ -783,6 +900,8 @@ const openInfo = (id) => {
   const activeLabel = source.kind === 'stat' ? 'always applied' : (isActive(source, state) ? 'active' : 'not active');
   if (source.weakenGrant) {
     document.getElementById('dialogValue').innerHTML = `Grants <strong>Weaken ${source.weakenGrant}%</strong> · ${activeLabel}`;
+  } else if (source.surgeGrant) {
+    document.getElementById('dialogValue').innerHTML = `Grants <strong>Weapon Surge x${surgeGrantFor(source, state)}</strong> · ${activeLabel}`;
   } else if (source.id === 'expanding-abyss') {
     const raw = weakenTier(state);
     const mapping = raw ? `${raw}% → ${expandedWeaken(state)}%` : 'Requires Weaken';
@@ -797,10 +916,12 @@ const openInfo = (id) => {
 
   if (source.weakenGrant) {
     document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weaken. The Weaken card applies the damage increase; only the strongest Global Debuff counts.</p>';
+  } else if (source.surgeGrant) {
+    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weapon Surge. The Weapon Surge card applies the damage increase; only the highest same-element surge counts.</p>';
   } else if (source.modifierOnly) {
     document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">Void damage only. Sets Weaken to 25% / 35% / 40%; Divinity is unaffected. If another Global Debuff is stronger, there is no extra gain.</p>';
   } else {
-    const values = valuesFor(source, state);
+    const values = valuesFor(source, state, count);
     const rows = TARGETS.map((target) => {
       const entry = values[target.id];
       const base = fmtPct(entry.base);
@@ -855,6 +976,7 @@ const reset = () => {
   selectedTarget = 'boss';
   filter.cat = 'all';
   filter.q = '';
+  filter.classId = '';
   const search = document.getElementById('search');
   if (search) search.value = '';
   try {
@@ -909,6 +1031,19 @@ const toggleTheme = () => {
 const bind = () => {
   const list = document.getElementById('list');
   list.addEventListener('click', (event) => {
+    const facet = event.target.closest('.facet[data-class]');
+    if (facet) {
+      const classId = facet.getAttribute('data-class');
+      filter.classId = filter.classId === classId ? '' : classId;
+      applyFilter();
+      return;
+    }
+    const clearFilters = event.target.closest('[data-role="clear-filters"]');
+    if (clearFilters) {
+      filter.classId = '';
+      applyFilter();
+      return;
+    }
     const segment = event.target.closest('.seg__btn');
     if (segment) {
       setStack(SOURCE_BY_ID[segment.closest('.card').getAttribute('data-id')], Number(segment.getAttribute('data-n')));
