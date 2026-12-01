@@ -294,6 +294,7 @@ export const PIC = {
   'Wish-Ender': icon('8e5d7a68305a0d1e53ccade9398c7e8b.jpg'),
   'Wish-Keeper': icon('6b47d872840188bc913d6307fa537c3c.jpg'),
   Wolfsbane: icon('6acdff9af5ae274c70055f816aab2389.jpg'),
+  'Cauterized Darkness': icon('e1eb1a3e3bf6057643a9b52dd36d7cf0.png'),
 };
 
 const pic = (name) => PIC[name];
@@ -951,6 +952,21 @@ export const SOURCES = [
     color: C.perk,
     kind: 'toggle',
     weakenGrant: 15,
+  },
+  {
+    id: 'cauterized-darkness',
+    code: 'cdk',
+    cat: 'debuffs',
+    sub: "Artifact Perks",
+    name: 'Cauterized Darkness',
+    note: 'Solar damage vs Darkness-debuffed targets',
+    info: 'Inflicting a Stasis or Strand debuff on a non-boss combatant makes it take 75% increased Solar damage for 20 seconds.',
+    detail: 'Solar damage only. Stacks with Weaken and other Global Debuffs. Stasis debuffs: Slow, Freeze. Strand debuffs: Sever, Suspend, Unravel. Constructs cannot be debuffed, and applications have a 2-second cooldown.',
+    icon: pic('Cauterized Darkness'),
+    color: C.amp,
+    kind: 'toggle',
+    targets: NO_BOSS,
+    bonus: pick(0.75),
   },
   {
     id: 'debilitating-wave',
@@ -2276,12 +2292,12 @@ export const SOURCES = [
     sub: "Artifact Perks",
     name: 'Torch',
     note: 'Radiant vs Stasis/Strand debuffs',
-    info: 'While Radiant, non-boss combatants affected by Stasis or Strand debuffs take 5% increased damage. Stasis Crystals and Tangles take 20%.',
-    detail: 'Non-boss only. Debuffs: Slow, Freeze, Sever, Suspend, Unravel. Constructs cannot be debuffed, but Stasis Crystals and Tangles take the 20% effect. Requires Radiant.',
+    info: 'While Radiant, weapon damage is 5% higher against non-boss combatants affected by Stasis or Strand debuffs. Stasis Crystals and Tangles take 20%.',
+    detail: 'Non-boss only, and weapon damage only. Debuffs: Slow, Freeze, Sever, Suspend, Unravel. Constructs cannot be debuffed, but Stasis Crystals and Tangles take the 20% effect. Requires Radiant. Court\'s guide lists 1.2% per stack (30% at 25 stacks) with a 5-second window; this card follows the current DDC value of 5%.',
     icon: pic('Torch'),
     color: C.amp,
     kind: 'toggle',
-    mode: { key: 'target', options: ['debuffed', 'crystal'], labels: ['Debuffed combatant', 'Stasis Crystal / Tangle'], initial: 0 },
+    mode: { key: 'type', options: ['debuffed', 'crystal'], labels: ['Debuffed combatant', 'Stasis Crystal / Tangle'], initial: 0 },
     targets: [...NO_BOSS, 'construct'],
     bonus: (state, _count, target) => {
       if (!isActive(SOURCE_BY_ID.radiant, state)) return 0;
