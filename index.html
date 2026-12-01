@@ -25,14 +25,14 @@
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase beside the title, with perks, traits and shareable builds.">
+    <meta property="og:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase with its ×4.28 multiplier and the six combatant types beside the title, plus perks, traits and shareable builds.">
 
     <!-- X / Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Destiny 2 Weapon Damage Calculator">
     <meta name="twitter:description" content="Stack every source of PvE weapon damage increase and see exact totals for every combatant tier.">
     <meta name="twitter:image" content="https://revadike.github.io/d2wdcalculator/assets/og-image.png">
-    <meta name="twitter:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase beside the title, with perks, traits and shareable builds.">
+    <meta name="twitter:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase with its ×4.28 multiplier and the six combatant types beside the title, plus perks, traits and shareable builds.">
 
     <script type="application/ld+json">
       {
@@ -75,8 +75,30 @@
           <a href="https://docs.google.com/spreadsheets/d/1i1KUwgVkd8qhwYj481gkV9sZNJQCE-C3Q-dpQutPCi4/edit" target="_blank" rel="noopener" title="Stacking Damage Buffs Guide by Court">Stacking guide</a>
           <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener" class="topnav__hide-sm">Data Compendium</a>
           <a href="https://github.com/Revadike/d2wdcalculator" target="_blank" rel="noopener" class="topnav__hide-sm">GitHub</a>
-          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to light theme" title="Switch theme">
-            <span class="icon-btn__glyph" data-theme-glyph></span>
+          <a class="topseg" id="calcSwitch" href="https://revadike.github.io/d2drcalculator/" data-pos="0" title="Switch to Damage Resist Calculator" aria-label="Switch to Damage Resist Calculator">
+            <span class="topseg__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <circle cx="12" cy="12" r="8.2" />
+                <circle cx="12" cy="12" r="2.4" />
+                <path d="M12 1.8v4.4M12 17.8v4.4M1.8 12h4.4M17.8 12h4.4" />
+              </svg>
+            </span>
+            <span class="topseg__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M12 2.8 19.2 6v5.6c0 4.6-3 8.2-7.2 10.6-4.2-2.4-7.2-6-7.2-10.6V6z" />
+                <path d="M12 7.2v7.6M9 10.4h6" />
+              </svg>
+            </span>
+            <span class="topseg__thumb" aria-hidden="true"></span>
+          </a>
+          <button class="topseg" id="themeToggle" type="button" role="switch" aria-checked="true" data-pos="1" title="Switch to light theme" aria-label="Dark theme">
+            <span class="topseg__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" /></svg>
+            </span>
+            <span class="topseg__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" /></svg>
+            </span>
+            <span class="topseg__thumb" aria-hidden="true"></span>
           </button>
         </nav>
       </div>
@@ -96,8 +118,8 @@
         </div>
 
         <div class="hero" id="hero">
-          <span class="hero__label" id="heroLabel">vs Bosses</span>
           <strong class="hero__value" id="heroValue" aria-live="polite" aria-atomic="true">+0%</strong>
+          <span class="hero__label" id="heroLabel">vs Bosses</span>
           <div class="hero__meta">
             <div class="hero__stat">
               <span class="hero__stat-label">Damage multiplier</span>
@@ -110,6 +132,7 @@
           </div>
         </div>
 
+        <h3 class="results__subhead">Other combatant types</h3>
         <div class="targets" id="targets"></div>
 
         <div class="target-options">
@@ -121,6 +144,10 @@
             <span>Construct type</span>
             <select id="constructType" class="select"></select>
           </label>
+          <div class="target-option target-option--wide">
+            <span id="classFilterLabel">Class filter</span>
+            <div class="classfilter" id="classFilter" role="group" aria-labelledby="classFilterLabel"></div>
+          </div>
         </div>
 
         <div class="results__actions">
@@ -157,12 +184,14 @@
           <h3>Credits</h3>
           <p>
             Built on the <a href="https://docs.google.com/spreadsheets/d/1i1KUwgVkd8qhwYj481gkV9sZNJQCE-C3Q-dpQutPCi4/edit" target="_blank" rel="noopener">Stacking Damage Buffs Guide</a>
-            by <strong>Court</strong>, with values from the community-run
-            <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener">Destiny Data Compendium</a>
-            as the reference data.
+            spreadsheet by <strong>Court</strong>.
           </p>
           <p>
-            Item and ability icons are loaded from bungie.net rather than bundled with the site.
+            Most Destiny 2 data here comes from the community-run
+            <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener">Destiny Data Compendium</a>.
+          </p>
+          <p>
+            Item and ability icons are loaded from bungie.net.
           </p>
         </section>
         <section>
@@ -183,12 +212,17 @@
             Cage is its own Global Debuff, not Weaken, and Expanding Abyss raises Weaken for
             Void damage (15→25%, 30→35%, 35→40%) without affecting Divinity.
           </p>
+          <p>
+            Radiant works the same way: one card applies 20%, or 30% against Champions, and the
+            sources that grant it keep it active instead of adding a percentage of their own.
+            Well of Radiance's 25% overrides the 30% Radiant bonus against Champions.
+          </p>
         </section>
         <section>
           <h3>Targets</h3>
           <p>
             Bosses are the default view. Weapons Stat points 0–100 apply to Minors and Majors;
-            points 101–200 apply to Bosses only. Champions/Minibosses, shields and constructs get
+            points 101–200 apply to Bosses only. Champions & Minibosses, shields and constructs get
             no Weapons Stat bonus. The same ranks differ on Kinetic intrinsic, Vorpal, Redirection
             and Deconstruct.
           </p>

@@ -33,6 +33,8 @@ import {
   surgeTier,
   highestSurgeProvider,
   surgeGrantFor,
+  radiantBonusFor,
+  radiantProvider,
   stateKey,
   modeKey,
   modeIndex,
@@ -48,7 +50,6 @@ const GLYPHS = {
   shield: '<path d="M12 3 19 6v5.4c0 4.4-2.9 7.9-7 10.1-4.1-2.2-7-5.7-7-10.1V6z"/>',
   target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.4"/><path d="M12 1.8v4.4M12 17.8v4.4M1.8 12h4.4M17.8 12h4.4"/>',
   weapon: '<circle cx="12" cy="12" r="7"/><path d="M12 2.4v3.4M12 18.2v3.4M2.4 12h3.4M18.2 12h3.4"/><circle cx="12" cy="12" r="1.6"/>',
-  trait: '<path d="m5.5 7 6.5 5-6.5 5"/><path d="m12 7 6.5 5-6.5 5"/>',
   debuff: '<path d="m12 3.4 2.2 5.8 5.8 2.2-5.8 2.2L12 19.4l-2.2-5.8L4 11.4l5.8-2.2z"/><path d="M18.4 17.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>',
   empowering: '<path d="M12 3.2c3 3.9 5 5.9 5 8.8a5 5 0 0 1-10 0c0-1.8.8-3.3 2-4.5.4 1.2 1 1.8 1.6 2 .3-2.2.3-4.3 1.4-6.3Z"/><path d="M12 15.4a2.2 2.2 0 0 0 2.2-2.2c0-1.1-.7-1.9-2.2-3.4-1.5 1.5-2.2 2.3-2.2 3.4A2.2 2.2 0 0 0 12 15.4Z"/>',
   surge: '<path d="M13.4 2.6 5 13.4h5.2L9.8 21.4 18.4 10h-5.4z"/>',
@@ -59,7 +60,6 @@ const GLYPHS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>',
   moon: '<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
-  close: '<path d="m6.5 6.5 11 11"/><path d="m17.5 6.5-11 11"/>',
 };
 
 const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name] ?? GLYPHS.shield}</svg>`;
@@ -148,6 +148,8 @@ let memory = {};
 const filter = { q: '', cat: loaded.shared ? 'active' : 'all', classId: '' };
 const haystacks = {};
 let selectedTarget = 'boss';
+/* This card spans the full results grid width (CSS: .target-card[data-target='champion']). */
+const SPANNING_TARGET = 'champion';
 let pinned = new Set();
 let lastActive = new Set();
 let urlTimer = 0;
@@ -246,6 +248,7 @@ const modeLabelFor = (source) => {
     cage: 'Cage',
     trigger: 'Trigger',
     target: 'Target',
+    frame: 'Frame',
   }[source.mode.key] ?? 'Mode';
 };
 
@@ -294,7 +297,7 @@ const scheduleUrl = () => {
 
 const iconHTML = (source) => {
   if (source.icon) {
-    return `<img src="${esc(source.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+    return `<img src="${esc(source.icon)}"${source.mono ? ' class="icon--mono"' : ''} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
   }
   return svg(source.glyph ?? 'weapon');
 };
@@ -359,26 +362,23 @@ const cardHTML = (source) => {
   </article>`;
 };
 
-const classFacetHTML = (category, entry) => `<button class="facet facet--class" type="button"
-    data-class="${entry.id}" aria-pressed="false" aria-controls="group-${category.id}"
-    title="${esc(entry.name)}" aria-label="${esc(entry.name)}">
-    <img src="${esc(entry.icon)}" alt="" aria-hidden="true">
-  </button>`;
-
-const facetsHTML = (category) => {
-  if (!(category.facets ?? []).includes('class')) return '';
-  return `<div class="group__filters" data-role="filters" data-cat="${category.id}" role="group" aria-label="Filter ${esc(category.name)}">
-      <div class="facets" role="group" aria-label="Class">
-        ${CLASSES.map((entry) => classFacetHTML(category, entry)).join('')}
-      </div>
-      <span class="group__filters-divider" data-role="clear-divider" aria-hidden="true" hidden></span>
-      <button class="group__filters-clear" type="button" data-role="clear-filters"
-        aria-controls="group-${category.id}" aria-label="Clear class filter" title="Clear class filter" hidden>${svg('close')}</button>
-    </div>`;
-};
+const classFilterHTML = () => `<button class="seg__btn" type="button" data-class=""
+    aria-pressed="true" title="All classes" aria-label="All classes">All</button>` +
+  CLASSES.map((entry) => `<button class="seg__btn" type="button" data-class="${entry.id}"
+    aria-pressed="false" title="Filter to ${esc(entry.name)} sources" aria-label="${esc(entry.name)}">${esc(entry.name)}</button>`).join('');
 
 const groupHTML = (category) => {
   const list = SOURCES.filter((source) => source.cat === category.id);
+  const grouped = new Set(list.map((source) => source.sub)).size > 1;
+  let sub = null;
+  let cards = '';
+  for (const source of list) {
+    if (grouped && source.sub && source.sub !== sub) {
+      cards += `<h3 class="subhead" data-role="subhead">${esc(source.sub)}</h3>`;
+      sub = source.sub;
+    }
+    cards += cardHTML(source);
+  }
   return `<section class="group" data-cat="${category.id}" style="${colorVars(category.color)}">
     <button class="group__head" type="button" data-role="collapse" aria-expanded="true">
       <span class="group__mark">${svg(category.glyph)}</span>
@@ -391,8 +391,7 @@ const groupHTML = (category) => {
         <span class="group__chevron">${svg('chevron')}</span>
       </span>
     </button>
-    ${facetsHTML(category)}
-    <div class="cards" id="group-${category.id}">${list.map(cardHTML).join('')}</div>
+    <div class="cards" id="group-${category.id}">${cards}</div>
     <p class="group__empty" data-role="group-empty" hidden></p>
   </section>`;
 };
@@ -405,12 +404,13 @@ const chipHTML = (category) => {
   </button>`;
 };
 
-const targetHTML = (target) => `<button class="target-card" type="button" data-target="${target.id}" aria-pressed="false" style="--cat-dark:#a78bfa;--cat-light:#6d4de0">
+const targetHTML = (target) => `<button class="target-card" type="button" data-target="${target.id}" aria-pressed="false" aria-describedby="target-note-${target.id}" style="--cat-dark:#a78bfa;--cat-light:#6d4de0">
     <span class="target-card__main">
       <span class="target-card__label">${esc(target.name)}</span>
+      <span class="hint" aria-hidden="true" aria-label="${esc(target.note)}">?</span>
       <strong class="target-card__value" data-target-value="${target.id}">0%</strong>
     </span>
-    <span class="target-card__note">${esc(target.note)}</span>
+    <span class="sr-only" id="target-note-${target.id}" aria-hidden="true">${esc(target.note)}</span>
   </button>`;
 
 /* Build & cache */
@@ -449,10 +449,7 @@ const cacheRefs = () => {
       head: el.querySelector('.group__head'),
       count: el.querySelector('[data-role="catcount"]'),
       empty: el.querySelector('[data-role="group-empty"]'),
-      filters: el.querySelector('[data-role="filters"]'),
-      classButtons: [...el.querySelectorAll('.facet[data-class]')],
-      filterClear: el.querySelector('[data-role="clear-filters"]'),
-      filterClearDivider: el.querySelector('[data-role="clear-divider"]'),
+      cards: el.querySelector('.cards'),
     };
   });
   document.querySelectorAll('[data-target]').forEach((el) => {
@@ -485,6 +482,7 @@ const build = () => {
   shieldSelect.innerHTML = SHIELD_TYPES.map((entry, index) => `<option value="${index}">${esc(entry.name)}</option>`).join('');
   const constructSelect = document.getElementById('constructType');
   constructSelect.innerHTML = CONSTRUCTS.map((entry, index) => `<option value="${index}">${esc(entry.name)}</option>`).join('');
+  document.getElementById('classFilter').innerHTML = classFilterHTML();
 
   document.getElementById('resultCount').textContent = `${SOURCES.length} sources`;
   cacheRefs();
@@ -548,10 +546,25 @@ const interactionChip = (source) => {
     return granted;
   }
 
-  if (source.id === 'radiant' && target.id === 'champion' && isActive(SOURCE_BY_ID['well-of-radiance'], state)) {
-    return 'Overridden by <strong>Well of Radiance</strong> vs Champions';
+  if (source.radiant && source.id !== 'radiant') {
+    if (target.id === 'champion' && isActive(SOURCE_BY_ID['well-of-radiance'], state)) {
+      return 'Overridden by <strong>Well of Radiance</strong> vs Champions';
+    }
+    return 'Grants <strong>Radiant</strong>';
   }
-  if (source.id === 'well-of-radiance' && target.id === 'champion' && isActive(SOURCE_BY_ID.radiant, state)) {
+
+  if (source.id === 'radiant') {
+    if (target.id === 'champion' && isActive(SOURCE_BY_ID['well-of-radiance'], state)) {
+      return 'Overridden by <strong>Well of Radiance</strong> vs Champions';
+    }
+    const provider = radiantProvider(state);
+    const leader = groupLeader(state, source, target.id);
+    if (leader) return `${Math.round(radiantBonusFor(target.id) * 100)}% · Superseded by <strong>${esc(leader.source.name)}</strong>`;
+    return provider ? `Granted by <strong>${esc(provider.name)}</strong>` : 'Manual <strong>Radiant</strong>';
+  }
+
+  if (source.id === 'well-of-radiance' && target.id === 'champion'
+    && SOURCES.some((entry) => entry.radiant && isActive(entry, state))) {
     return 'Overrides <strong>Radiant</strong> vs Champions';
   }
 
@@ -560,6 +573,8 @@ const interactionChip = (source) => {
     if (expandingAbyssGain(state) <= 0) return 'No gain over the active Global Debuff';
     return 'Void damage only';
   }
+
+  if (source.penalty) return 'Damage penalty';
 
   const leader = groupLeader(state, source, target.id);
   if (leader) {
@@ -591,15 +606,18 @@ const updateCard = (source) => {
   const value = targetValue(source, count);
   const grant = source.weakenGrant;
   const surge = source.surgeGrant ? surgeGrantFor(source, state) : 0;
+  const radiant = Boolean(source.radiant) && source.id !== 'radiant';
 
   ref.el.classList.toggle('is-active', active);
-  ref.el.classList.toggle('is-zero', !grant && !surge && source.id !== 'expanding-abyss' && value <= 0);
+  ref.el.classList.toggle('is-zero', !source.penalty && !grant && !surge && !radiant && source.id !== 'expanding-abyss' && value <= 0);
   if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
   if (grant) {
     ref.value.textContent = `Weaken ${grant}%`;
   } else if (surge) {
     ref.value.textContent = `Surge x${surge}`;
+  } else if (radiant) {
+    ref.value.textContent = 'Radiant';
   } else if (source.id === 'expanding-abyss') {
     const raw = weakenTier(state);
     const expanded = expandedWeaken(state);
@@ -607,7 +625,7 @@ const updateCard = (source) => {
   } else {
     ref.value.textContent = fmtPct(value);
   }
-  ref.value.classList.toggle('is-grant', Boolean(grant) || Boolean(surge) || source.id === 'expanding-abyss');
+  ref.value.classList.toggle('is-grant', Boolean(grant) || Boolean(surge) || Boolean(radiant) || source.id === 'expanding-abyss');
 
   if (ref.number) ref.number.value = String(count);
   if (ref.select) ref.select.value = String(count);
@@ -633,18 +651,17 @@ const updateCard = (source) => {
   ref.chip.innerHTML = chip;
 };
 
-const matchesGroupFacets = (source) => {
-  if (filter.cat === 'active') return true;
-  const facets = CATEGORY_BY_ID[source.cat]?.facets ?? [];
-  if (!facets.includes('class')) return true;
-  if (cardActive(source)) return true;
-  return !filter.classId || matchesClass(source, filter.classId);
-};
+const matchesClassFilter = (source) => (
+  filter.cat === 'active'
+  || cardActive(source)
+  || !filter.classId
+  || matchesClass(source, filter.classId)
+);
 
 const updateGroup = (category) => {
   const group = groupRefs[category.id];
   if (!group) return;
-  const list = SOURCES.filter((source) => source.cat === category.id).filter(matchesGroupFacets);
+  const list = SOURCES.filter((source) => source.cat === category.id).filter(matchesClassFilter);
   const active = list.filter(cardActive).length;
   const visible = list.filter((source) => refs[source.id] && !refs[source.id].el.hidden).length;
   group.count.textContent = `${active}/${visible}`;
@@ -668,6 +685,14 @@ const renderResults = () => {
     ref.el.hidden = entry.id === selectedTarget;
     ref.el.setAttribute('aria-pressed', entry.id === selectedTarget ? 'true' : 'false');
     ref.value.textContent = fmtIncrease(result.perTarget[entry.id].increase);
+  }
+
+  // The Champions card always spans the row, so only the remaining cards can leave a gap.
+  const shown = TARGETS.filter((entry) => entry.id !== selectedTarget);
+  const half = shown.filter((entry) => entry.id !== SPANNING_TARGET);
+  const last = half[half.length - 1];
+  for (const entry of shown) {
+    targetRefs[entry.id].el.classList.toggle('is-last', half.length % 2 === 1 && entry === last);
   }
 
   document.querySelectorAll('[data-enhanced]').forEach((button) => {
@@ -706,35 +731,20 @@ const paintChips = () => {
   });
 };
 
-const paintFacets = () => {
-  const show = filter.cat !== 'active';
-  CATEGORIES.forEach((category) => {
-    const group = groupRefs[category.id];
-    if (!group) return;
-    const hasFacets = (category.facets ?? []).includes('class');
-    if (group.filters) group.filters.hidden = !hasFacets || !show;
-    if (!hasFacets) return;
-    group.classButtons.forEach((button) => {
-      const id = button.getAttribute('data-class');
-      const entry = CLASSES.find((item) => item.id === id);
-      if (!entry) return;
-      const pressed = filter.classId === id;
-      button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
-      button.title = pressed ? `${entry.name} (click to clear)` : entry.name;
-      button.setAttribute('aria-label', entry.name);
-    });
-    if (group.filterClear) {
-      group.filterClear.hidden = !show || !filter.classId;
-      if (group.filterClearDivider) group.filterClearDivider.hidden = group.filterClear.hidden;
-    }
+const paintClassFilter = () => {
+  document.querySelectorAll('#classFilter [data-class]').forEach((button) => {
+    const pressed = button.getAttribute('data-class') === filter.classId;
+    button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
   });
+  const option = document.getElementById('classFilter')?.closest('.target-option');
+  if (option) option.hidden = filter.cat === 'active';
 };
 
 const paintChipCounts = () => {
   const counts = {};
   let all = 0;
   SOURCES.forEach((source) => {
-    if (!matchesGroupFacets(source)) return;
+    if (!matchesClassFilter(source)) return;
     counts[source.cat] = (counts[source.cat] ?? 0) + 1;
     all += 1;
   });
@@ -755,7 +765,7 @@ const applyFilter = (expandGroups = false) => {
     const inCat = filter.cat === 'active'
       ? cardActive(source) || pinned.has(source.id)
       : filter.cat === 'all' || source.cat === filter.cat;
-    const ok = inCat && matchesGroupFacets(source) && (!query || haystack(source).includes(query));
+    const ok = inCat && matchesClassFilter(source) && (!query || haystack(source).includes(query));
     ref.el.hidden = !ok;
     if (ok) visible += 1;
   });
@@ -774,6 +784,20 @@ const applyFilter = (expandGroups = false) => {
       group.el.classList.remove('is-collapsed');
       group.head.setAttribute('aria-expanded', 'true');
     }
+    if (group.cards) {
+      let head = null;
+      let filled = false;
+      for (const child of group.cards.children) {
+        if (child.classList.contains('subhead')) {
+          if (head) head.hidden = !filled;
+          head = child;
+          filled = false;
+        } else if (!child.hidden) {
+          filled = true;
+        }
+      }
+      if (head) head.hidden = !filled;
+    }
     if (group.empty) group.empty.hidden = true;
   });
 
@@ -785,7 +809,7 @@ const applyFilter = (expandGroups = false) => {
   document.getElementById('resultCount').textContent = `${visible} ${visible === 1 ? 'source' : 'sources'}`;
   CATEGORIES.forEach(updateGroup);
   paintChips();
-  paintFacets();
+  paintClassFilter();
   paintChipCounts();
 };
 
@@ -807,6 +831,10 @@ const toggleSource = (source) => {
   }
   if (source.id === 'weapon-surge' && highestSurgeProvider(state)) {
     toast('Weapon Surge is granted by an active source');
+    return;
+  }
+  if (source.id === 'radiant' && radiantProvider(state)) {
+    toast('Radiant is granted by an active source');
     return;
   }
   if (isActive(source, state)) {
@@ -902,6 +930,10 @@ const openInfo = (id) => {
     document.getElementById('dialogValue').innerHTML = `Grants <strong>Weaken ${source.weakenGrant}%</strong> · ${activeLabel}`;
   } else if (source.surgeGrant) {
     document.getElementById('dialogValue').innerHTML = `Grants <strong>Weapon Surge x${surgeGrantFor(source, state)}</strong> · ${activeLabel}`;
+  } else if (source.radiant && source.id !== 'radiant') {
+    document.getElementById('dialogValue').innerHTML = `Grants <strong>Radiant</strong> · ${activeLabel}`;
+  } else if (source.id === 'radiant' && radiantProvider(state)) {
+    document.getElementById('dialogValue').innerHTML = `Value vs <strong>${esc(cardTarget.name)}</strong>: <strong>${fmtPct(current)}</strong> (granted by <strong>${esc(radiantProvider(state).name)}</strong>) · ${activeLabel}`;
   } else if (source.id === 'expanding-abyss') {
     const raw = weakenTier(state);
     const mapping = raw ? `${raw}% → ${expandedWeaken(state)}%` : 'Requires Weaken';
@@ -918,6 +950,8 @@ const openInfo = (id) => {
     document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weaken. The Weaken card applies the damage increase; only the strongest Global Debuff counts.</p>';
   } else if (source.surgeGrant) {
     document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weapon Surge. The Weapon Surge card applies the damage increase; only the highest same-element surge counts.</p>';
+  } else if (source.radiant && source.id !== 'radiant') {
+    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Radiant. The Radiant card applies the damage increase (30% against Champions); Empowering buffs do not stack.</p>';
   } else if (source.modifierOnly) {
     document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">Void damage only. Sets Weaken to 25% / 35% / 40%; Divinity is unaffected. If another Global Debuff is stronger, there is no extra gain.</p>';
   } else {
@@ -985,6 +1019,7 @@ const reset = () => {
     // Ignore.
   }
   paintChips();
+  paintClassFilter();
   updateAll();
   syncUrlNow();
   toast('All sources cleared');
@@ -994,10 +1029,10 @@ const reset = () => {
 
 const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme);
-  const button = document.getElementById('themeToggle');
-  button.innerHTML = `<span class="icon-btn__glyph">${svg(theme === 'dark' ? 'sun' : 'moon')}</span>`;
-  button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  button.setAttribute('title', theme === 'dark' ? 'Light theme' : 'Dark theme');
+  const toggle = document.getElementById('themeToggle');
+  toggle.dataset.pos = theme === 'dark' ? '1' : '0';
+  toggle.setAttribute('aria-checked', String(theme === 'dark'));
+  toggle.setAttribute('title', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   const iconLink = document.querySelector('link[rel="icon"]');
   if (iconLink) iconLink.setAttribute('href', theme === 'light' ? 'favicon-light.svg' : 'favicon.svg');
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -1016,14 +1051,18 @@ const initTheme = () => {
   applyTheme(theme);
 };
 
-const toggleTheme = () => {
-  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
+const setTheme = (theme) => {
+  if (document.documentElement.getAttribute('data-theme') === theme) return;
+  applyTheme(theme);
   try {
-    window.localStorage.setItem(THEME_KEY, next);
+    window.localStorage.setItem(THEME_KEY, theme);
   } catch {
     // Ignore.
   }
+};
+
+const toggleTheme = () => {
+  setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 };
 
 /* Events */
@@ -1031,19 +1070,6 @@ const toggleTheme = () => {
 const bind = () => {
   const list = document.getElementById('list');
   list.addEventListener('click', (event) => {
-    const facet = event.target.closest('.facet[data-class]');
-    if (facet) {
-      const classId = facet.getAttribute('data-class');
-      filter.classId = filter.classId === classId ? '' : classId;
-      applyFilter();
-      return;
-    }
-    const clearFilters = event.target.closest('[data-role="clear-filters"]');
-    if (clearFilters) {
-      filter.classId = '';
-      applyFilter();
-      return;
-    }
     const segment = event.target.closest('.seg__btn');
     if (segment) {
       setStack(SOURCE_BY_ID[segment.closest('.card').getAttribute('data-id')], Number(segment.getAttribute('data-n')));
@@ -1122,6 +1148,15 @@ const bind = () => {
     if (card) selectTarget(card.getAttribute('data-target'));
   });
 
+  document.getElementById('classFilter').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-class]');
+    if (!button) return;
+    const id = button.getAttribute('data-class');
+    filter.classId = filter.classId === id ? '' : id;
+    paintClassFilter();
+    applyFilter();
+  });
+
   document.getElementById('valueSwitch').addEventListener('click', (event) => {
     const button = event.target.closest('[data-enhanced]');
     if (!button) return;
@@ -1143,6 +1178,16 @@ const bind = () => {
   document.getElementById('copyLink').addEventListener('click', copyLink);
   document.getElementById('reset').addEventListener('click', reset);
   document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+  const calcSwitch = document.getElementById('calcSwitch');
+  calcSwitch.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    calcSwitch.dataset.pos = calcSwitch.dataset.pos === '0' ? '1' : '0';
+    window.setTimeout(() => {
+      window.location.href = calcSwitch.href;
+    }, 200);
+  });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.activeElement === search && search.value) {

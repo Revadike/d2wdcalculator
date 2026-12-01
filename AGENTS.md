@@ -32,7 +32,7 @@ There is no framework, bundler, package dependency or runtime build step:
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke: "142 sources | boss 0"
+# Whole-model smoke: "212 sources | boss 0"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | boss',r.perTarget.boss.increase)})"
 
 # Infographic Example 1: 3.27833984375 (+327.8%, ×4.28)
@@ -52,6 +52,9 @@ node -e "import('./assets/sources.js').then(m=>{const base={...m.defaults(),'par
 
 # Surge provider + Radiant/Well: "0.25 0.3 0.25"
 node -e "import('./assets/sources.js').then(m=>{const a={...m.defaults(),foetracer:true};const b={...m.defaults(),radiant:true};const c={...b,'well-of-radiance':true};console.log(m.compute(a).perTarget.boss.increase,m.compute(b).perTarget.champion.increase,m.compute(c).perTarget.champion.increase)})"
+
+# Radiant grant + Well override: "0.2 0.3 0.25" (boss, champion, champion with Well)
+node -e "import('./assets/sources.js').then(m=>{const a={...m.defaults(),'ember-of-torches':true};const b={...a,'well-of-radiance':true};console.log(m.compute(a).perTarget.boss.increase,m.compute(a).perTarget.champion.increase,m.compute(b).perTarget.champion.increase)})"
 
 # Share-codec round trip (prints the token and the restored boss total)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),__enhanced:false,__shield:2,__construct:2,'weapons-stat':150,'vorpal-weapon':true};s[m.modeKey(m.SOURCE_BY_ID['vorpal-weapon'])]=1;const t=m.encodeShare(s);const b=m.decodeShare(t);console.log(t,b['vorpal-weapon'],b.__shield,b.__construct,m.compute(b).perTarget.boss.increase.toFixed(3))})"
@@ -80,6 +83,11 @@ node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(
    survive. Reset returns to All, Boss and `0%`.
 9. Toggle the theme and reload: the theme survives and the favicon swaps. Check both
    themes and a narrow viewport. A clean load logs nothing to the console.
+10. Enable Ember of Torches: its card reads `Radiant` with `Grants Radiant`, the
+    Radiant card turns active with `Granted by Ember of Torches`, and the hero shows `+20%`
+    (`+30%` on Champions). Adding Well of Radiance makes Well win (`+25%`) and both chips
+    report the Champion override. Clicking the Radiant card while it is granted toasts
+    `Radiant is granted by an active source`.
 
 Deployment: GitHub Pages publishes `master` verbatim from the repository root (legacy
 build, `.nojekyll`). There is no CI, so a push is a release.
@@ -99,7 +107,9 @@ build, `.nojekyll`). There is no CI, so a push is a release.
 - `docs/` — reference only (`stacking.png`, `stacking.md`, `glossary.md`,
   `combatants.md`, `combatants.png`, `perks.txt`, `origintraits.txt`). The site never
   reads it; editing it changes nothing.
-- `assets/og-image.png` — 1200×630 social card.
+- `assets/og-image.png` — 1200×630 social card, rendered by
+  `scripts/generate-og-image.py` (Pillow + NumPy; same renderer as the damage-resist
+  calculator's card, so the two previews match). Neither the site nor the checks need it.
 - `favicon.svg` / `favicon-light.svg` — dark/light crosshair icons.
 
 Data flow: `state` → `compute(state)` → `{ perTarget, activeCount, enhanced, shieldType,
@@ -109,13 +119,19 @@ and updates text. Do not reintroduce full re-renders.
 
 ## Targets and display
 
-`TARGETS` order is Bosses, Minors, Majors, Champions/Minibosses, Combatant Shields,
-Constructs & Vehicles. Boss is the hero by default; clicking a target card promotes it and
-the previous hero joins the grid. `selectedTarget` is view state and is not shared.
+`TARGETS` order is Bosses, Minors, Majors, Champions & Minibosses, Constructs, Combatant
+Shields. Boss is the hero by default; clicking a target card promotes it and the previous
+hero joins the grid. `selectedTarget` is view state and is not shared.
+
+The five cards form a 2-column grid with Champions & Minibosses as the full-width card in
+the middle row (`grid-row: 2`); an odd count of half-width cards spans its last row via the
+`is-last` class, which `renderResults()` toggles.
 
 Cards show the value for the selected target, **except single-target cards**: a source whose
 `targets` is exactly `['shield']` or `['construct']` shows that target's value regardless of
-the hero. The chip reads `Combatant Shields only` / `Constructs & Vehicles only`.
+the hero. The chip reads `Combatant Shields only` / `Constructs only`. Each card keeps its
+description in a `?` hint (`.hint`) instead of a visible footer, and the same text is exposed
+to assistive tech through `aria-describedby`.
 
 ## Source data model
 
@@ -124,10 +140,21 @@ Each `SOURCES` entry is a plain object:
 - `id` — kebab-case, permanent (DOM ids, storage keys, state keys).
 - `code` — permanent 2–4 character share-link code. Never change or reuse one; missing or
   duplicate codes log a console warning at module load.
-- `cat` — must exist in `CATEGORIES`. Category order is General, Global Debuffs, Empowering Buffs, Weapon Perks, Origin Traits, Exotics, Artifact, World & Activity.
+- `cat` — must exist in `CATEGORIES`. The seven categories are Court's Stacking Damage
+  Buffs Guide categories, in guide order: Global Debuffs, Empowering Buffs, Weapon Surges,
+  Amplification Modifiers, Exotics Intrinsics, Weapon Perks, World & Activity. Origin traits
+  live in Weapon Perks; artifact and raid/location mods sit in the guide category that owns
+  their mechanic.
+- `sub` — the source type a card belongs to. The sub-sections are source categories, never
+  damage tiers, and always appear in this order: `Effects` (the generic slot and misc cards,
+  first), `Abilities`, `Exotic Armor`, `Exotic Weapons`, `Weapon Perks`, `Origin Traits`,
+  `Artifact Perks`, `Raid & Location Mods`, `Activity Modifiers`, `Boons`. Only the groups a
+  category needs are rendered; a category with a single sub-section shows no heading.
+  Sort alphabetically by `name` inside a sub-section.
 - `name`, `note` (card subtitle), `info` (dialog body, PvE-only), `detail` (extra nuance).
 - `icon` (Bungie CDN URL via `pic()`) or `glyph` (must exist in `GLYPHS` in `app.js`;
-  falls back to the weapon glyph), `color` from palette `C`.
+  falls back to the weapon glyph), `color` from palette `C`. Set `mono: true` when the
+  icon is a white glyph (activity skull icons) so it is inverted in the light theme.
 - `kind` — `toggle`, `stacks` or `stat`:
   - `stacks: { options | input, initial, labels?, label?, prefix? }` — `label` is the compact unit shown above the control; `prefix` is a small `x` before numeric inputs.
   - `stat: { initial, input }` — always applied.
@@ -150,10 +177,18 @@ Each `SOURCES` entry is a plain object:
   (for selectable surge tiers). Its card shows `Surge xN`; the generic `weapon-surge` card
   applies the bonus. Use `surgeTier`, `highestSurgeProvider`, `surgeGrantFor` and
   `surgeBonusFor`.
-- `classes` — optional Hunter/Titan/Warlock restriction for exotic sources. The Exotics
-  category has `facets: ['class']` and filters with `matchesClass`.
+- `classes` — optional Hunter/Titan/Warlock restriction for exotic sources. The single class
+  filter in the Results panel filters with `matchesClass`.
+- `radiant: true` — marks Radiant and every source that grants it (Song of Flame, Ember of
+  Torches, Facet of Dawn, …). A provider has **no** `group` and **no** `bonus`: it keeps the
+  generic `radiant` card active, and that card applies `radiantBonusFor` (20%, 30% against
+  Champions). Providers show `Radiant` and `Grants Radiant`. Use
+  `radiantActive`, `radiantProvider` and `radiantBonusFor`; every provider is skipped for
+  Champions while Well of Radiance is active.
 - `modifierOnly: true` — the source displays a value but is skipped by `compute()`
   (`expanding-abyss`). Its `bonus` is for the card/dialog only.
+- `penalty: true` — the source lowers damage (`bipod`, −25%). Negative bonuses are allowed
+  by `compute()` and the card is never dimmed as "zero".
 - `bossScale` — final multiplier applied to this source on Bosses (Lucky Pants and
   Peacekeepers use `0.67`).
 - `bonus(state, count, target, enhanced)` → fraction (`0.25`, not `25`). `count` is the
@@ -184,8 +219,10 @@ strings and the README restate them.
 - Armor/Exotic/Artifact surges share one `surge` bucket; **Activity Surge is a separate
   bucket** and stacks with it. Overcharge shares the `activity` bucket with Activity Surge.
   Armor surge mods stop at x3 (10/17/22%); x4 (25%) comes from exotic/artifact sources.
-- **Radiant / Well of Radiance**: Radiant is 20% normally and 30% against Champions.
-  Well of Radiance's 25% overrides Radiant against Champions (target-specific block).
+- **Radiant / Well of Radiance**: the generic `radiant` card applies 20% normally and 30%
+  against Champions; it is active when toggled by hand or when any `radiant` source grants
+  it (its chip reads `Granted by X`). Well of Radiance's 25% overrides Radiant against
+  Champions (target-specific block).
 - **Activity boons**: Full Throttle, Heavyweight, Shot Caller, Air Superiority, Slayer, Carousel
   of Pain and Focused Fire are default-group multiplicative modifiers, not `activity`-group sources.
 - `melee` bonuses add together, then multiply with the rest.
@@ -207,9 +244,9 @@ strings and the README restate them.
 - `bossScale` is applied to the source's factor after the bonus: `(1 + bonus) × scale`.
 - Enhanced values are the compendium's `↑` values; base values are the unmarked numbers.
   The toggle is global.
-- `compute()` must keep every value finite and non-negative; a huge stacked build can reach
-  very large numbers but must not produce `NaN` or `Infinity` except where the underlying
-  data is infinite.
+- `compute()` must keep every value finite and never below −100%; a huge stacked build can
+  reach very large numbers but must not produce `NaN` or `Infinity` except where the
+  underlying data is infinite. Only a `penalty` source (Bipod) may make a total negative.
 
 ## State, sharing and limits
 
@@ -231,7 +268,8 @@ strings and the README restate them.
 - Share payload is base64url of newline-separated `code,value,mode` rows with defaults
   omitted. Special rows: `__e,0` (base values), `__s,<index>` (shield element),
   `__c,<index>` (construct type). Unknown codes are ignored, and a decode is always passed
-  through `sanitizeState()`.
+  through `sanitizeState()`. The generic `radiant` card encodes its manual toggle only, so a
+  grant keeps travelling through its provider.
 - The shield element selector activates `shield-damage-type` when non-Kinetic and clears it
   back to Kinetic when the source is toggled off.
 
@@ -242,7 +280,12 @@ strings and the README restate them.
 - Descriptions are PvE-only and say "combatants" rather than "enemies".
   `note` is a short subtitle and must not repeat the control's stack labels.
 - Use plain `/* Section */` headings. Comment only non-obvious math or behaviour.
-- New colours belong in palette `C`; do not hardcode hex values in `app.js`.
+- New colours belong in palette `C`; do not hardcode hex values in `app.js`. A category's
+  colour is its group accent and chip. Each source keeps its own accent by type: exotic
+  weapons and armor gold, weapon perks violet, origin traits green, artifact and raid mods
+  teal, activity green. `Effects` and `Abilities` cards use their category accent, except
+  Weapons Stat, Kinetic Intrinsic and Shield damage type, which keep the neutral, kinetic
+  and shield tints.
 - Prefer Bungie manifest icons only when the item exists in the manifest; otherwise keep a
   glyph rather than borrowing an unrelated icon. Use `pic('Name')` and add the URL to `PIC`.
 - Every interpolated string written into HTML goes through `esc()`.
@@ -267,11 +310,16 @@ strings and the README restate them.
 - The generic `weaken` card, `divinity` and `particle-reconstruction` are in the `global`
   group; do not move them into the multiplicative weapon-perk bucket. Weaken providers
   (`weakenGrant`) have no group and no direct `bonus`.
-- Surge providers (`surgeGrant`) live in their source-type category (Exotics or Artifact),
-  not with the generic card. The generic `weapon-surge` card sits in the `general` category
-  and is the only `surge` group contributor.
-- The Exotics class filter uses `matchesGroupFacets`; active sources stay visible even when
-  they do not match the selected class, so the total never hides a contributor.
+- Surge providers (`surgeGrant`) sit in their source sub-section (Exotic Armor or Artifact
+  Perks), not with the generic card. The generic `weapon-surge` card is the only `surge`
+  group contributor.
+- Radiant providers (`radiant: true`) have no `group` and no `bonus`: do not give them their
+  own percentage. The generic `radiant` card is the only `empowering` group contributor for
+  the buff, keeps itself active while a provider is on, and refuses to toggle off
+  (`Radiant is granted by an active source`).
+- The class filter lives in the Results panel next to Shield element and Construct type, and
+  uses `matchesClassFilter`; active sources stay visible even when they do not match the
+  selected class, so the total never hides a contributor. It is hidden in the Active view.
 - Keep stack option labels free of damage percentages; `cleanLabel` strips them at render
   time, but the data should be clean and the unit goes in `stacks.label`.
 - Do not add a `blockedBy` list to `particle-reconstruction`: its override depends on the
