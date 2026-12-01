@@ -32,7 +32,7 @@ There is no framework, bundler, package dependency or runtime build step:
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke: "212 sources | boss 0"
+# Whole-model smoke: "213 sources | boss 0"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | boss',r.perTarget.boss.increase)})"
 
 # Infographic Example 1: 3.27833984375 (+327.8%, ×4.28)
@@ -59,7 +59,7 @@ node -e "import('./assets/sources.js').then(m=>{const a={...m.defaults(),'ember-
 # Share-codec round trip (prints the token and the restored boss total)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),__enhanced:false,__shield:2,__construct:2,'weapons-stat':150,'vorpal-weapon':true};s[m.modeKey(m.SOURCE_BY_ID['vorpal-weapon'])]=1;const t=m.encodeShare(s);const b=m.decodeShare(t);console.log(t,b['vorpal-weapon'],b.__shield,b.__construct,m.compute(b).perTarget.boss.increase.toFixed(3))})"
 
-# Source well-formedness: "ok 142" (id, code, colour, icon|glyph, category, kind)
+# Source well-formedness: "ok 213" (id, code, colour, icon|glyph, category, kind)
 node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(s.id&&s.code&&s.name&&m.CATEGORY_BY_ID[s.cat]&&['toggle','stacks','stat'].includes(s.kind)&&(s.icon||s.glyph)));console.log(bad.length?'BAD '+bad.map(s=>s.id):'ok '+m.SOURCES.length)})"
 ```
 
@@ -88,6 +88,10 @@ node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(
     (`+30%` on Champions). Adding Well of Radiance makes Well win (`+25%`) and both chips
     report the Champion override. Clicking the Radiant card while it is granted toasts
     `Radiant is granted by an active source`.
+11. Enable Lumina: its card reads `Blessing` with `Grants Blessing of the Sky`,
+    the Blessing card turns active with `Granted by Lumina`, and the hero shows `+35%`.
+    Adding Boots of the Assembler keeps `+35%` (one Empowering slot). Clicking the Blessing
+    card while it is granted toasts `Blessing of the Sky is granted by an active source`.
 
 Deployment: GitHub Pages publishes `master` verbatim from the repository root (legacy
 build, `.nojekyll`). There is no CI, so a push is a release.
@@ -164,27 +168,36 @@ Each `SOURCES` entry is a plain object:
   `hideMode: true` hides the card select when another UI control owns the state
   (`shield-damage-type`).
 - `targets` — target ids the effect applies to; omitted = all six. Use the exported
-  `ALL`/`RANKS`/`NO_BOSS`/`BOSSISH`/`SHIELDS_ONLY`/`CONSTRUCTS_ONLY` helpers.
+  `ALL`/`NO_BOSS`/`BOSSISH`/`SHIELDS_ONLY`/`CONSTRUCTS_ONLY` helpers.
 - `group` — stacking bucket:
   - default = multiplicative,
   - `global` / `empowering` / `surge` / `activity` = highest-only,
   - `melee` = additive with other melee bonuses.
 - `weakenGrant` — a source that grants Weaken instead of contributing damage directly
-  (`15`, `30` or `35`). Its card shows `Weaken N%`; the generic `weaken` card applies the
+  (`15`, `30` or `35`). Its card shows `Weaken`; the generic `weaken` card applies the
   bonus. Use `weakenTier`, `highestWeakenProvider`, `expandedWeaken` and
   `expandingAbyssGain` from the module.
 - `surgeGrant` — a source that grants Weapon Surge. May be a number or a function of state
   (for selectable surge tiers). Its card shows `Surge xN`; the generic `weapon-surge` card
   applies the bonus. Use `surgeTier`, `highestSurgeProvider`, `surgeGrantFor` and
   `surgeBonusFor`.
-- `classes` — optional Hunter/Titan/Warlock restriction for exotic sources. The single class
-  filter in the Results panel filters with `matchesClass`.
+- `classes` — optional Hunter/Titan/Warlock restriction for class-locked sources (exotic
+  armor and weapons, and class abilities). The single class filter in the Results panel
+  filters with `matchesClass`.
 - `radiant: true` — marks Radiant and every source that grants it (Song of Flame, Ember of
   Torches, Facet of Dawn, …). A provider has **no** `group` and **no** `bonus`: it keeps the
   generic `radiant` card active, and that card applies `radiantBonusFor` (20%, 30% against
-  Champions). Providers show `Radiant` and `Grants Radiant`. Use
-  `radiantActive`, `radiantProvider` and `radiantBonusFor`; every provider is skipped for
+  Champions). Providers show `Radiant` and `Grants Radiant`. Every provider is skipped for
   Champions while Well of Radiance is active.
+- `blessing: true` — marks Blessing of the Sky and every source that grants it (Lumina and
+  Boots of the Assembler). A provider has **no** `group` and **no** `bonus`: it keeps the
+  generic `blessing-of-the-sky` card active, and that card applies the 35% Empowering bonus.
+  Providers show `Blessing` and `Grants Blessing of the Sky`.
+- Granted buff cards are one mechanism: `grantCard(source)` returns the card a source is
+  tied to (its own id for the card, the card id for a provider, `''` otherwise), and
+  `grantActive(state, card)` / `grantProvider(state, card)` answer whether the card is on
+  and which provider is granting it. Add a new granted buff with a flag, a data entry and
+  the matching `grantCard()` branch — never with per-buff copies of these helpers.
 - `modifierOnly: true` — the source displays a value but is skipped by `compute()`
   (`expanding-abyss`). Its `bonus` is for the card/dialog only.
 - `penalty: true` — the source lowers damage (`bipod`, −25%). Negative bonuses are allowed
@@ -192,8 +205,8 @@ Each `SOURCES` entry is a plain object:
 - `bossScale` — final multiplier applied to this source on Bosses (Lucky Pants and
   Peacekeepers use `0.67`).
 - `bonus(state, count, target, enhanced)` → fraction (`0.25`, not `25`). `count` is the
-  source's stack/stat value; read modes with `modeIndex(state, source)` or the raw
-  `state[modeKey(source)]`.
+  source's stack/stat value; read another control's mode with `modeAt(state, id)` or
+  `modeIs(state, id, index)`.
 
 Use `pick(base, enhanced)` for fixed bonuses, `stackPick(values, enhancedValues)` for stack
 options, and `lerp` for continuous fields.
@@ -223,6 +236,10 @@ strings and the README restate them.
   against Champions; it is active when toggled by hand or when any `radiant` source grants
   it (its chip reads `Granted by X`). Well of Radiance's 25% overrides Radiant against
   Champions (target-specific block).
+- **Blessing of the Sky**: the generic `blessing-of-the-sky` card applies a flat 35%; it is
+  active when toggled by hand or when Lumina or Boots of the Assembler grants it (chip
+  `Granted by X`). It shares the `empowering` group, so Empowering buffs stay highest-only
+  with Radiant, Well of Radiance and the rest.
 - **Activity boons**: Full Throttle, Heavyweight, Shot Caller, Air Superiority, Slayer, Carousel
   of Pain and Focused Fire are default-group multiplicative modifiers, not `activity`-group sources.
 - `melee` bonuses add together, then multiply with the rest.
@@ -259,17 +276,17 @@ strings and the README restate them.
 - `app.js` keeps a separate `memory` of the last stack count per card, so toggling a card
   off and on restores the previous selection, and an inactive card still displays the value
   it would contribute.
-- `cardActive()` treats a stat source as active when its value is non-zero (Weapons Stat is
-  therefore visible under the Active filter when set). `compute().activeCount` uses the same
-  rule.
+- `isCounted()` (exported) treats a stat source as active when its value is non-zero
+  (Weapons Stat is therefore visible under the Active filter when set). `app.js` wraps it as
+  `cardActive()`, and `compute().activeCount` uses the same rule.
 - Persistence: `localStorage` key `d2wd:state:v1`, mirror URL parameter `?s=`, theme key
   `d2wd:theme:v1`. The URL is updated synchronously on every state change and on
   `pagehide`, so a reload cannot pick up a stale token.
 - Share payload is base64url of newline-separated `code,value,mode` rows with defaults
   omitted. Special rows: `__e,0` (base values), `__s,<index>` (shield element),
   `__c,<index>` (construct type). Unknown codes are ignored, and a decode is always passed
-  through `sanitizeState()`. The generic `radiant` card encodes its manual toggle only, so a
-  grant keeps travelling through its provider.
+  through `sanitizeState()`. The generic `radiant` and `blessing-of-the-sky` cards encode
+  their manual toggle only, so a grant keeps travelling through its provider.
 - The shield element selector activates `shield-damage-type` when non-Kinetic and clears it
   back to Kinetic when the source is toggled off.
 
@@ -316,7 +333,9 @@ strings and the README restate them.
 - Radiant providers (`radiant: true`) have no `group` and no `bonus`: do not give them their
   own percentage. The generic `radiant` card is the only `empowering` group contributor for
   the buff, keeps itself active while a provider is on, and refuses to toggle off
-  (`Radiant is granted by an active source`).
+  (`Radiant is granted by an active source`). Blessing of the Sky works the same way with
+  `blessing: true` and the generic `blessing-of-the-sky` card (Lumina, Boots of the
+  Assembler).
 - The class filter lives in the Results panel next to Shield element and Construct type, and
   uses `matchesClassFilter`; active sources stay visible even when they do not match the
   selected class, so the total never hides a contributor. It is hidden in the Active view.

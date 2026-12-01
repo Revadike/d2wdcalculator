@@ -105,6 +105,7 @@ export const PIC = {
   'Void Weapon Channeling': icon('22ca2ec59b144ae96610b2b6f25e8190.png'),
   'Spirit of the Foetracer': icon('c156b7906217d8b61e7573f9c9cc2dc7.png'),
   Radiant: icon('a548069d59fa0bbf671da9e8ce31728e.png'),
+  'Blessing of the Sky': icon('7536a5a94887c6ad71566995fce98081.png'),
   'Empowering Rift': icon('9b08ff451b1b63c88096bc32698c62a0.jpg'),
   'Well of Radiance': icon('a4647b0aac6c44819a83165fcff9e675.png'),
   Lumina: icon('bfaac852d350fb7cabb9a7a06deef4a6.png'),
@@ -229,12 +230,42 @@ const pic = (name) => PIC[name];
 
 /** Targets, in display order. Boss is the hero by default. */
 export const TARGETS = [
-  { id: 'boss', name: 'Bosses', short: 'Boss', note: 'Boss-tier combatants' },
-  { id: 'minor', name: 'Minors', short: 'Minor', note: 'Rank-and-file combatants' },
-  { id: 'major', name: 'Majors', short: 'Major', note: 'Elite combatants' },
-  { id: 'champion', name: 'Champions / Minibosses', short: 'Champ', note: 'Champion and Miniboss ranks' },
-  { id: 'shield', name: 'Combatant Shields', short: 'Shield', note: 'Elemental and Champion shields' },
-  { id: 'construct', name: 'Constructs & Vehicles', short: 'Construct', note: 'Vehicles, turrets, sentries and crystals' },
+  {
+    id: 'boss',
+    name: 'Bosses',
+    short: 'Boss',
+    note: 'Top of the food chain: raid, dungeon, strike and story bosses. Counted as Tier 6 for trigger effects, and the only target where Weapons Stat points above 100 count.',
+  },
+  {
+    id: 'minor',
+    name: 'Minors',
+    short: 'Minor',
+    note: 'Rank-and-file combatants, the Minors family of Tiers 1-4: trash adds such as Thrall, Dreg, Goblin and Legionary.',
+  },
+  {
+    id: 'major',
+    name: 'Majors',
+    short: 'Major',
+    note: 'Elite combatants: rank-and-file combatants with a title such as Resilient or Honored. They usually count one tier higher for trigger effects.',
+  },
+  {
+    id: 'champion',
+    name: 'Champions / Minibosses',
+    short: 'Champ',
+    note: 'Minibosses ("Sector Chiefs") plus Barrier, Overload and Unstoppable Champions. Treated as Tier 5 for trigger effects, and most minibosses also carry an elemental shield.',
+  },
+  {
+    id: 'shield',
+    name: 'Combatant Shields',
+    short: 'Shield',
+    note: 'Elemental and Champion shields: matching-element damage is 200% higher than Kinetic, any other element 100% higher. Precision damage is blocked and shields recharge after 5 seconds without hits (5.5 if broken).',
+  },
+  {
+    id: 'construct',
+    name: 'Constructs & Vehicles',
+    short: 'Construct',
+    note: 'Mechanical combatants: Vehicles (Tanks, Brigs, Pikes), Automatons (Shriekers, Cyclopes), Turrets, Sentries, Emplacements such as barricades and Wells, and Stasis Crystals. Häkke Breach Armaments scales with the selected construct type.',
+  },
 ];
 
 export const TARGET_IDS = TARGETS.map((target) => target.id);
@@ -249,7 +280,6 @@ export const CONSTRUCTS = [
   { id: 'emplacement', name: 'Emplacement' },
   { id: 'crystal', name: 'Stasis Crystal' },
 ];
-export const CONSTRUCT_BY_ID = Object.fromEntries(CONSTRUCTS.map((entry) => [entry.id, entry]));
 
 /** Shield damage types, relative to Kinetic. */
 export const SHIELD_TYPES = [
@@ -282,12 +312,12 @@ export const CLASSES = [
 
 /* The seven categories of Court's Stacking Damage Buffs Guide, in guide order. */
 export const CATEGORIES = [
-  { id: 'debuffs', name: 'Global Debuffs', glyph: 'debuff', color: C.debuff, blurb: 'Debuffs we inflict on a target; the strongest applies' },
-  { id: 'empowering', name: 'Empowering Buffs', glyph: 'empowering', color: C.empowering, blurb: 'Buffs applied to a Guardian; the strongest applies' },
-  { id: 'surges', name: 'Weapon Surges', glyph: 'surge', color: C.surge, blurb: 'Armor Surge system; the highest same-element surge applies' },
-  { id: 'amplification', name: 'Amplification Modifiers', glyph: 'artifact', color: C.amp, blurb: 'Applied to a weapon or ability; stacks with everything' },
+  { id: 'debuffs', name: 'Global Debuffs', glyph: 'debuff', color: C.debuff, blurb: 'Debuffs we inflict on a target. The strongest applies' },
+  { id: 'empowering', name: 'Empowering Buffs', glyph: 'empowering', color: C.empowering, blurb: 'Buffs applied to a Guardian. The strongest applies' },
+  { id: 'surges', name: 'Weapon Surges', glyph: 'surge', color: C.surge, blurb: 'Armor Surge system. The highest same-element surge applies' },
+  { id: 'amplification', name: 'Amplification Modifiers', glyph: 'artifact', color: C.amp, blurb: 'Applied to a weapon or ability. Stacks with everything' },
   { id: 'intrinsics', name: 'Exotics Intrinsics', glyph: 'exotic', color: C.exotic, blurb: 'Exotic weapon and armor damage intrinsics' },
-  { id: 'perks', name: 'Weapon Perks', glyph: 'weapon', color: C.perk, blurb: 'Weapon perks and origin traits; stacks with everything' },
+  { id: 'perks', name: 'Weapon Perks', glyph: 'weapon', color: C.perk, blurb: 'Weapon perks and origin traits. Stacks with everything' },
   { id: 'activity', name: 'World & Activity', glyph: 'activity', color: C.activity, blurb: 'World sandbox, activity modifiers and boons' },
 ];
 
@@ -296,7 +326,6 @@ export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((category) => [c
 /* Helpers */
 
 const tidy = (n) => (Math.abs(n) < 1e-12 ? 0 : n);
-const flat = (value) => () => value;
 
 /** A fixed bonus with an optional enhanced value. */
 const pick = (base, enhanced = base) => (_state, _count, _target, isEnhanced) => (
@@ -317,7 +346,6 @@ const lerp = (from, to, at, start, end) => {
 };
 
 const ALL = TARGET_IDS;
-const RANKS = ['minor', 'major', 'champion', 'boss'];
 const NO_BOSS = ['minor', 'major', 'champion', 'shield', 'construct'];
 const BOSSISH = ['champion', 'boss', 'shield', 'construct'];
 const CONSTRUCTS_ONLY = ['construct'];
@@ -344,7 +372,7 @@ export const SOURCES = [
     name: 'Weaken',
     note: '15% / 30% / 35% · strongest applies',
     info: 'A Weakened target takes 15%, 30% or 35% more damage from all sources.',
-    detail: 'Select a tier or let an active source grant it: most Void sources grant 15%; Tractor Cannon, Felwinter\'s Helm, Fafnir and Moebius Tether grant 30%; Deadfall Tether grants 35%. Expanding Abyss raises the Weaken value for Void damage. Only the strongest Global Debuff applies.',
+    detail: 'Select a tier or let an active source grant it. Most Void sources grant 15%. Tractor Cannon, Felwinter\'s Helm, Fafnir and Moebius Tether grant 30%, and Deadfall Tether grants 35%. Expanding Abyss raises the Weaken value for Void damage. Only the strongest Global Debuff applies.',
     icon: pic('Weaken'),
     color: C.debuff,
     kind: 'stacks',
@@ -360,7 +388,7 @@ export const SOURCES = [
     name: 'Child of the Old Gods',
     note: 'Void Warlock Aspect',
     info: 'Void Soul tether drain applies a 15% Weaken, refreshed while draining for up to 9.25 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Child of the Old Gods'),
     color: C.debuff,
     kind: 'toggle',
@@ -379,6 +407,7 @@ export const SOURCES = [
     icon: pic('Deadfall Tether'),
     color: C.debuff,
     kind: 'toggle',
+    classes: ['hunter'],
     weakenGrant: 35,
   },
   {
@@ -388,8 +417,8 @@ export const SOURCES = [
     sub: "Abilities",
     name: 'Echo of Undermining',
     note: 'Void Fragment',
-    info: 'Void Grenade damage applies a 15% Weaken for 6 seconds; lingering grenades keep refreshing it.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    info: 'Void Grenade damage applies a 15% Weaken for 6 seconds. Lingering grenades keep refreshing it.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Echo of Undermining'),
     color: C.debuff,
     kind: 'toggle',
@@ -402,8 +431,8 @@ export const SOURCES = [
     sub: "Abilities",
     name: 'Facet of Dominance',
     note: 'Prismatic Fragment',
-    info: 'Void Grenade damage applies a 15% Weaken for 6 seconds; lingering grenades keep refreshing it.',
-    detail: 'Also makes Freezing Singularity\'s Void damage apply Weaken. This source grants Weaken; the Weaken card applies the damage increase.',
+    info: 'Void Grenade damage applies a 15% Weaken for 6 seconds. Lingering grenades keep refreshing it.',
+    detail: 'Also makes Freezing Singularity\'s Void damage apply Weaken. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Facet of Dominance'),
     color: C.debuff,
     kind: 'toggle',
@@ -421,6 +450,7 @@ export const SOURCES = [
     icon: pic('Moebius Tether'),
     color: C.debuff,
     kind: 'toggle',
+    classes: ['hunter'],
     weakenGrant: 30,
   },
   {
@@ -431,7 +461,7 @@ export const SOURCES = [
     name: 'Nova Warp',
     note: 'Void Warlock Super',
     info: 'Dark Blink releases seekers that apply a 15% Weaken for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Nova Warp'),
     color: C.debuff,
     kind: 'toggle',
@@ -446,7 +476,7 @@ export const SOURCES = [
     name: 'On the Prowl',
     note: 'Void Hunter Aspect',
     info: 'Killing a priority target makes it burst into a Weakening smoke cloud: 15% Weaken for 6 seconds.',
-    detail: 'Allies passing through the cloud become invisible. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Allies passing through the cloud become invisible. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('On the Prowl'),
     color: C.debuff,
     kind: 'toggle',
@@ -461,7 +491,7 @@ export const SOURCES = [
     name: 'Snare Bomb',
     note: 'Void Hunter Melee',
     info: 'Smoke Bomb damage applies a 15% Weaken for 8 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Snare Bomb'),
     color: C.debuff,
     kind: 'toggle',
@@ -476,7 +506,7 @@ export const SOURCES = [
     name: 'Spectral Blades',
     note: 'Void Hunter Super · heavy attack',
     info: 'Heavy Attack hits apply a 15% Weaken for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Spectral Blades'),
     color: C.debuff,
     kind: 'toggle',
@@ -491,7 +521,7 @@ export const SOURCES = [
     name: 'Stylish Executioner',
     note: 'Void Hunter Aspect',
     info: 'A melee from Stylish Executioner invisibility applies a 15% Weaken for 5 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Stylish Executioner'),
     color: C.debuff,
     kind: 'toggle',
@@ -506,7 +536,7 @@ export const SOURCES = [
     name: "Trapper's Ambush",
     note: 'Void Hunter Aspect',
     info: 'With Vanishing Step equipped, Quickfall smoke cloud damage applies a 15% Weaken for 10 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic("Trapper's Ambush"),
     color: C.debuff,
     kind: 'toggle',
@@ -521,7 +551,7 @@ export const SOURCES = [
     name: 'Twilight Arsenal',
     note: 'Void Titan Super',
     info: 'Axe Super hits apply a 15% Weaken for 6 seconds.',
-    detail: 'Further axe hits refresh the Weaken. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Further axe hits refresh the Weaken. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Twilight Arsenal'),
     color: C.debuff,
     kind: 'toggle',
@@ -536,7 +566,7 @@ export const SOURCES = [
     name: 'Ward of Dawn',
     note: 'Void Titan Super · Weakening pulse',
     info: 'The Ward pulses 15% Weaken on cast and to combatants inside the bubble, for 6 seconds.',
-    detail: 'This is the Ward construct, separate from the Weapons of Light buff. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This is the Ward construct, separate from the Weapons of Light buff. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Ward of Dawn'),
     color: C.debuff,
     kind: 'toggle',
@@ -551,7 +581,7 @@ export const SOURCES = [
     name: 'Chromatic Fire',
     note: 'Precision kill · Void subclass',
     info: 'Precision kills create a Void explosion that applies a 15% Weaken for 6 seconds.',
-    detail: 'Requires a Void subclass. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Requires a Void subclass. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Chromatic Fire'),
     color: C.exotic,
     kind: 'toggle',
@@ -566,7 +596,7 @@ export const SOURCES = [
     name: 'Contraverse Hold',
     note: 'Charged grenade',
     info: 'A charged Void grenade applies a 15% Weaken for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Contraverse Hold'),
     color: C.exotic,
     kind: 'toggle',
@@ -581,10 +611,11 @@ export const SOURCES = [
     name: "Felwinter's Helm",
     note: 'Kill burst',
     info: 'Powered melee and finisher kills create a burst that applies 30% Weaken. Powered melee hits apply a 15% Weaken instead.',
-    detail: 'This source grants the 30% kill burst; the generic Weaken card can model the 15% hit. Only the strongest Global Debuff applies.',
+    detail: 'This source grants the 30% kill burst, and the generic Weaken card can model the 15% hit. Only the strongest Global Debuff applies.',
     icon: pic("Felwinter's Helm"),
     color: C.exotic,
     kind: 'toggle',
+    classes: ['warlock'],
     weakenGrant: 30,
   },
   {
@@ -595,7 +626,7 @@ export const SOURCES = [
     name: 'Gwisin Vest',
     note: 'Leaving invisibility',
     info: 'Exiting invisibility near a combatant creates a Weakening smoke cloud that applies 15% Weaken for 10 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Gwisin Vest'),
     color: C.exotic,
     kind: 'toggle',
@@ -610,7 +641,7 @@ export const SOURCES = [
     name: "Khepri's Sting",
     note: 'Killing a Weakened target',
     info: 'Killing a Weakened combatant creates a Weakening smoke cloud at its position: 15% Weaken for 15 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic("Khepri's Sting"),
     color: C.exotic,
     kind: 'toggle',
@@ -625,7 +656,7 @@ export const SOURCES = [
     name: 'Second Chance',
     note: 'Shield Throw hit',
     info: 'Shield Throw hits apply a 15% Weaken for 10 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Second Chance'),
     color: C.exotic,
     kind: 'toggle',
@@ -640,7 +671,7 @@ export const SOURCES = [
     name: 'Buried Bloodline',
     note: 'Void Sidearm · Devour shots',
     info: 'While Devour is active, shots apply a 15% Weaken for 5 seconds.',
-    detail: 'Requires the Buried Bloodline catalyst. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Requires the Buried Bloodline catalyst. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Buried Bloodline'),
     color: C.exotic,
     kind: 'toggle',
@@ -654,7 +685,7 @@ export const SOURCES = [
     name: 'Collective Obligation',
     note: 'Void Pulse Rifle · siphoned Weaken',
     info: 'While a Weaken has been siphoned, alt-fire applies a 15% Weaken for 10 seconds.',
-    detail: 'Siphoning a stronger Weaken converts it into the standard 15% Weaken. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Siphoning a stronger Weaken converts it into the standard 15% Weaken. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Collective Obligation'),
     color: C.exotic,
     kind: 'toggle',
@@ -668,7 +699,7 @@ export const SOURCES = [
     name: 'Deterministic Chaos',
     note: 'Void Machine Gun · every 4th shot',
     info: 'Every 4th Heavy Metal shot applies a 15% Weaken for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Deterministic Chaos'),
     color: C.exotic,
     kind: 'toggle',
@@ -681,14 +712,14 @@ export const SOURCES = [
     sub: "Exotic Weapons",
     name: 'Divinity',
     note: 'Vex Cage · not Weaken',
-    info: 'Targets inside the Vex Cage take 15% more damage from all sources; Divinity\'s own damage gets 30%. This is a Vex Cage debuff, not a Weaken.',
+    info: 'Targets inside the Vex Cage take 15% more damage from all sources. Divinity\'s own damage gets 30%. This is a Vex Cage debuff, not a Weaken.',
     detail: 'Unaffected by Expanding Abyss and cannot be extended by Weaken sources. Overrides Particle Reconstruction. Shares the Global Debuff slot, so only the strongest applies.',
     icon: pic('Divinity'),
     color: C.exotic,
     kind: 'toggle',
     group: 'global',
     mode: { key: 'cage', options: ['all', 'divinity'], labels: ['All sources (15%)', 'Divinity itself (30%)'], initial: 0 },
-    bonus: (state) => (Number(state[modeKeyFor('divinity')]) === 1 ? 0.30 : 0.15),
+    bonus: (state) => (modeIs(state, 'divinity', 1) ? 0.30 : 0.15),
   },
   {
     id: 'fafnir',
@@ -698,7 +729,7 @@ export const SOURCES = [
     name: 'Fafnir',
     note: 'Linear Fusion',
     info: 'While Quantum Nova is active, hits apply a 30% Weaken for 5 seconds.',
-    detail: 'Quantum Nova consumes reserve ammo; its duration scales with the ammo consumed. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Quantum Nova consumes reserve ammo, and its duration scales with the ammo consumed. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Fafnir'),
     color: C.exotic,
     kind: 'toggle',
@@ -712,7 +743,7 @@ export const SOURCES = [
     name: 'Heartshadow',
     note: 'Void Sword · heavy attack',
     info: 'A Heavy Attack applies a 15% Weaken for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Heartshadow'),
     color: C.exotic,
     kind: 'toggle',
@@ -726,7 +757,7 @@ export const SOURCES = [
     name: 'Praxic Blade',
     note: 'Void Sword · with a Void Super',
     info: 'With a Void Super equipped, melee, reflected and ranged hits apply a 15% Weaken for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Praxic Blade'),
     color: C.exotic,
     kind: 'toggle',
@@ -740,7 +771,7 @@ export const SOURCES = [
     name: "Slayer's Fang (Weaken)",
     note: 'Void Shotgun · Nightsworn Sight',
     info: 'While Nightsworn Sight is active, submunitions apply a 15% Weaken for 6 seconds.',
-    detail: 'Separate from the 10% Fallen/Scorn intrinsic, which sits in Amplification Modifiers. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Separate from the 10% Fallen/Scorn intrinsic, which sits in Amplification Modifiers. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic("Slayer's Fang"),
     color: C.exotic,
     kind: 'toggle',
@@ -754,7 +785,7 @@ export const SOURCES = [
     name: 'Tessellation',
     note: 'Void Fusion Rifle · charged shot',
     info: 'Consuming a Void Grenade makes the charged shot apply a 15% Weaken for 6 seconds.',
-    detail: 'Requires the Tessellation catalyst. Other elements produce a different elemental effect instead. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Requires the Tessellation catalyst. Other elements produce a different elemental effect instead. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Tessellation'),
     color: C.exotic,
     kind: 'toggle',
@@ -768,7 +799,7 @@ export const SOURCES = [
     name: 'Third Iteration',
     note: 'Void Scout Rifle · catalyst',
     info: 'Amalgamation Round precision kills spread a 15% Weaken for 6 seconds.',
-    detail: 'Requires the Third Iteration catalyst. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Requires the Third Iteration catalyst. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Third Iteration'),
     color: C.exotic,
     kind: 'toggle',
@@ -782,7 +813,7 @@ export const SOURCES = [
     name: 'Tractor Cannon',
     note: 'Heavy Shotgun',
     info: 'Damage hits apply a 30% Weaken for 10 seconds and Suppress the target.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase. Its duration can be refreshed by itself or extended by any Weaken effect.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase. Its duration can be refreshed by itself or extended by any Weaken effect.',
     icon: pic('Tractor Cannon'),
     color: C.exotic,
     kind: 'toggle',
@@ -796,7 +827,7 @@ export const SOURCES = [
     name: 'Turncoat',
     note: 'Void Hand Cannon · Unleashed Power',
     info: 'While Unleashed Power is active, hits apply a 15% Weaken for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Turncoat'),
     color: C.exotic,
     kind: 'toggle',
@@ -809,8 +840,8 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Demoralize',
     note: 'Void weapon perk',
-    info: 'Precision kills create a Void burst that applies 15% Weaken to enemies within 7 metres for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase. Only the strongest Global Debuff applies.',
+    info: 'Precision kills create a Void burst that applies 15% Weaken to combatants within 7 metres for 6 seconds.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase. Only the strongest Global Debuff applies.',
     icon: pic('Demoralize'),
     color: C.perk,
     kind: 'toggle',
@@ -824,7 +855,7 @@ export const SOURCES = [
     name: 'Withering Gaze',
     note: 'Void weapon perk',
     info: 'Aiming down sights for 1.5 seconds (1.4 seconds enhanced) without firing loads a shot that applies 15% Weaken for 6 seconds.',
-    detail: 'This source grants Weaken; the Weaken card applies the damage increase. Only the strongest Global Debuff applies.',
+    detail: 'This source grants Weaken. The Weaken card applies the damage increase. Only the strongest Global Debuff applies.',
     icon: pic('Withering Gaze'),
     color: C.perk,
     kind: 'toggle',
@@ -838,7 +869,7 @@ export const SOURCES = [
     name: 'Debilitating Wave',
     note: 'Artifact · Void Super finish',
     info: 'Finishing a combatant with a Void Super equipped sends out a 15 metre wave that applies 15% Weaken for 6 seconds.',
-    detail: 'Also triggers when crushing a Lightbearer Hive Ghost. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Also triggers when crushing a Lightbearer Hive Ghost. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Debilitating Wave'),
     color: C.amp,
     kind: 'toggle',
@@ -852,7 +883,7 @@ export const SOURCES = [
     name: 'Maligned Harvest',
     note: 'Artifact · Volatility',
     info: 'Rapidly applying Volatile makes your next Void damage instance release a Weakening burst: 15% for 6 seconds.',
-    detail: 'Artifact perk (Tablet of Ruin). This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Artifact perk (Tablet of Ruin). This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Maligned Harvest'),
     color: C.amp,
     kind: 'toggle',
@@ -865,14 +896,14 @@ export const SOURCES = [
     sub: "Artifact Perks",
     name: 'Particle Reconstruction',
     note: 'Fusion/LFR stacking debuff',
-    info: 'Fusion and Linear Fusion damage applies a stacking debuff: 5% / 10.3% / 15.8% / 21.6% / 27.6% at x1–x5.',
+    info: 'Fusion and Linear Fusion damage applies a stacking debuff: 5% / 10.25% / 15.8% / 21.6% / 27.6% at x1–x5.',
     detail: 'Overridden by any 30% or 35% Weaken and by Divinity. Only the strongest Global Debuff counts.',
     icon: pic('Particle Reconstruction'),
     color: C.amp,
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1', 'x2', 'x3', 'x4', 'x5'], initial: 5, label: 'debuffs' },
+    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1', 'x2', 'x3', 'x4', 'x5'], initial: 5, label: 'stacks' },
     group: 'global',
-    bonus: stackPick([0.05, 0.103, 0.158, 0.216, 0.276]),
+    bonus: stackPick([0.05, 0.1025, 0.158, 0.216, 0.276]),
   },
   {
     id: 'singularity-blade',
@@ -881,8 +912,8 @@ export const SOURCES = [
     sub: "Artifact Perks",
     name: 'Singularity Blade',
     note: 'Artifact · Void buff active',
-    info: 'While a Void buff is active, melee and Sword hits apply a 15% Weaken for 6 seconds; kills spread it in a 4 metre burst.',
-    detail: 'Void buffs are Devour, Invisibility and Void Overshield. This source grants Weaken; the Weaken card applies the damage increase.',
+    info: 'While a Void buff is active, melee and Sword hits apply a 15% Weaken for 6 seconds, and kills spread it in a 4 metre burst.',
+    detail: 'Void buffs are Devour, Invisibility and Void Overshield. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Singularity Blade'),
     color: C.amp,
     kind: 'toggle',
@@ -896,7 +927,7 @@ export const SOURCES = [
     name: 'Supernova',
     note: 'Artifact · Void Breach',
     info: 'Picking up a Void Breach makes the next Void damage instance within 10 seconds release a Weakening burst: 15% for 8 seconds.',
-    detail: 'Needs NPA Repulsion Regulator or the Slayer Baron Apothecary Satchel. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Needs NPA Repulsion Regulator or the Slayer Baron Apothecary Satchel. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Supernova'),
     color: C.amp,
     kind: 'toggle',
@@ -910,7 +941,7 @@ export const SOURCES = [
     name: 'Void Infestation',
     note: 'Artifact · killing a Weakened target',
     info: 'Killing a Weakened combatant spawns Weakening projectiles that track for 15 metres and apply 15% Weaken for 6 seconds.',
-    detail: 'Artifact perk (Encrypted Data Disk). This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Artifact perk (Encrypted Data Disk). This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Void Infestation'),
     color: C.amp,
     kind: 'toggle',
@@ -924,7 +955,7 @@ export const SOURCES = [
     name: 'Weakened Clear',
     note: 'Artifact · Grenade Launcher',
     info: 'Damaging a Champion or Boss, or breaking a shield, with a Grenade Launcher applies a 15% Weaken for 20 seconds.',
-    detail: 'Has a 10 second cooldown between inflictions. This source grants Weaken; the Weaken card applies the damage increase.',
+    detail: 'Has a 10 second cooldown between inflictions. This source grants Weaken. The Weaken card applies the damage increase.',
     icon: pic('Weakened Clear'),
     color: C.amp,
     kind: 'toggle',
@@ -948,6 +979,22 @@ export const SOURCES = [
   },
 
   /* Empowering Buffs */
+  {
+    id: 'blessing-of-the-sky',
+    code: 'bsk',
+    cat: 'empowering',
+    sub: "Effects",
+    name: 'Blessing of the Sky',
+    note: '35% · Empowering buff',
+    info: 'Blessing of the Sky grants 35% increased weapon damage and 100 Class Stat for 5 to 11 seconds.',
+    detail: 'Lumina\'s Noble Rounds and Boots of the Assembler\'s Empowering Rift seekers both grant it. Empowering buffs share one slot, so only the strongest applies: at 35% it overrides Radiant (20%, or 30% against Champions).',
+    icon: pic('Blessing of the Sky'),
+    color: C.empowering,
+    kind: 'toggle',
+    group: 'empowering',
+    blessing: true,
+    bonus: pick(0.35),
+  },
   {
     id: 'radiant',
     code: 'rad',
@@ -992,6 +1039,7 @@ export const SOURCES = [
     mono: true,
     color: C.empowering,
     kind: 'toggle',
+    classes: ['titan'],
     group: 'empowering',
     bonus: pick(0.25),
   },
@@ -1021,6 +1069,7 @@ export const SOURCES = [
     icon: pic('Empowering Rift'),
     color: C.empowering,
     kind: 'toggle',
+    classes: ['warlock'],
     group: 'empowering',
     bonus: pick(0.20),
   },
@@ -1031,7 +1080,7 @@ export const SOURCES = [
     sub: "Abilities",
     name: 'Facet of Dawn',
     note: 'Prismatic · powered melee grants Radiant',
-    info: 'Powered melee hits grant Radiant for 5 seconds; powered melee kills also grant it to allies within 8 metres.',
+    info: 'Powered melee hits grant Radiant for 5 seconds. Powered melee kills also grant it to allies within 8 metres.',
     detail: 'Prismatic Fragment. Empowering buffs do not stack.',
     icon: pic("Facet of Dawn"),
     color: C.empowering,
@@ -1065,6 +1114,7 @@ export const SOURCES = [
     icon: pic('Song of Flame'),
     color: C.empowering,
     kind: 'toggle',
+    classes: ['warlock'],
     radiant: true,
   },
   {
@@ -1080,6 +1130,7 @@ export const SOURCES = [
     mono: true,
     color: C.empowering,
     kind: 'toggle',
+    classes: ['titan'],
     group: 'empowering',
     bonus: pick(0.25),
   },
@@ -1095,6 +1146,7 @@ export const SOURCES = [
     icon: pic('Well of Radiance'),
     color: C.empowering,
     kind: 'toggle',
+    classes: ['warlock'],
     group: 'empowering',
     bonus: pick(0.25),
   },
@@ -1104,14 +1156,14 @@ export const SOURCES = [
     cat: 'empowering',
     sub: "Exotic Armor",
     name: 'Boots of the Assembler',
-    note: '35% Noble Seekers',
-    info: 'Empowering Rift Noble Seekers grant 35% increased damage.',
-    detail: 'Empowering buffs do not stack.',
+    note: 'Noble Seekers grant Blessing of the Sky',
+    info: 'Empowering Rift Noble Seekers grant Blessing of the Sky: 35% increased damage for 5 seconds.',
+    detail: 'This source grants Blessing of the Sky, and that card applies the damage increase. Empowering buffs do not stack.',
     icon: pic('Boots of the Assembler'),
     color: C.exotic,
     kind: 'toggle',
-    group: 'empowering',
-    bonus: pick(0.35),
+    classes: ['warlock'],
+    blessing: true,
   },
   {
     id: 'gyrfalcons-hauberk',
@@ -1125,6 +1177,7 @@ export const SOURCES = [
     icon: pic("Gyrfalcon's Hauberk"),
     color: C.exotic,
     kind: 'toggle',
+    classes: ['hunter'],
     group: 'empowering',
     bonus: pick(0.35),
   },
@@ -1140,6 +1193,7 @@ export const SOURCES = [
     icon: pic('Hazardous Propulsion'),
     color: C.exotic,
     kind: 'toggle',
+    classes: ['titan'],
     group: 'empowering',
     bonus: pick(0.35),
   },
@@ -1155,6 +1209,7 @@ export const SOURCES = [
     icon: pic('No Backup Plans'),
     color: C.exotic,
     kind: 'toggle',
+    classes: ['titan'],
     group: 'empowering',
     bonus: pick(0.35),
   },
@@ -1200,6 +1255,7 @@ export const SOURCES = [
     icon: pic('Sealed Ahamkara Grasps'),
     color: C.exotic,
     kind: 'toggle',
+    classes: ['hunter'],
     group: 'empowering',
     bonus: pick(0.35),
   },
@@ -1215,6 +1271,7 @@ export const SOURCES = [
     icon: pic('Wormgod Caress'),
     color: C.exotic,
     kind: 'stacks',
+    classes: ['titan'],
     stacks: { input: { min: 2, max: 5, step: 1, label: 'stacks', prefix: 'x' }, initial: 5 },
     group: 'empowering',
     bonus: (_state, count) => 0.10 + 0.05 * Math.max(2, Math.min(5, Math.round(count))),
@@ -1225,14 +1282,13 @@ export const SOURCES = [
     cat: 'empowering',
     sub: "Exotic Weapons",
     name: 'Lumina',
-    note: '35% Blessing of the Sky',
-    info: 'Noble Rounds fired at allies grant 35% increased damage.',
-    detail: 'Synergises with Boots of the Assembler. Empowering buffs do not stack.',
+    note: 'Noble Rounds grant Blessing of the Sky',
+    info: 'Noble Rounds fired at allies grant them, and you, Blessing of the Sky: 35% increased damage for 11 seconds.',
+    detail: 'Synergises with Boots of the Assembler. This source grants Blessing of the Sky, and that card applies the damage increase.',
     icon: pic('Lumina'),
     color: C.exotic,
     kind: 'toggle',
-    group: 'empowering',
-    bonus: pick(0.35),
+    blessing: true,
   },
   {
     id: 'fever-and-chill',
@@ -1379,7 +1435,7 @@ export const SOURCES = [
     cat: 'surges',
     sub: "Effects",
     name: 'Weapon Surge',
-    note: '1–3 armor mods; exotics grant x4',
+    note: '1–3 armor mods · exotics grant x4',
     info: 'Matching-element weapons gain 10% / 17% / 22% increased damage with 1 / 2 / 3 Armor Surge mods. Exotic and artifact sources can grant the x4 25% tier.',
     detail: 'Armor mods, exotic surges and artifact surges share one slot: only the highest same-element surge applies. Activity Surge is separate and stacks. Exotic and artifact providers are listed in their own categories. Select an armor-mod tier or let an active source grant the surge.',
     icon: pic('Weapon Surge'),
@@ -1403,7 +1459,7 @@ export const SOURCES = [
     color: C.exotic,
     kind: 'toggle',
     mode: { key: 'trigger', options: ['pulse', 'super'], labels: ['Frostpulse (x2)', "Winter's Wrath (x4)"], initial: 1 },
-    surgeGrant: (state) => (Number(state[modeKeyFor('ballidorse-wrathweavers')]) === 0 ? 2 : 4),
+    surgeGrant: (state) => (modeIs(state, 'ballidorse-wrathweavers', 0) ? 2 : 4),
   },
   {
     id: 'blight-ranger',
@@ -1549,7 +1605,7 @@ export const SOURCES = [
     sub: "Artifact Perks",
     name: 'Precision Equity',
     note: 'Orb pickup · grants x2 surge, any element',
-    info: 'After 10 precision kills a Giga Orb of Power spawns; picking it up grants x2 Weapon Surge for 11 seconds for any element.',
+    info: 'After 10 precision kills a Giga Orb of Power spawns. Picking it up grants x2 Weapon Surge for 11 seconds for any element.',
     detail: 'Artifact perk (Encrypted Data Disk). Does not overwrite a stronger Weapon Surge.',
     icon: pic('Precision Equity'),
     color: C.amp,
@@ -1569,7 +1625,7 @@ export const SOURCES = [
     color: C.amp,
     kind: 'toggle',
     mode: { key: 'ammo', options: ['special', 'heavy'], labels: ['Special brick (x2)', 'Heavy brick (x3)'], initial: 0 },
-    surgeGrant: (state) => (Number(state[modeKeyFor('that-fresh-bullets-smell')]) === 1 ? 3 : 2),
+    surgeGrant: (state) => (modeIs(state, 'that-fresh-bullets-smell', 1) ? 3 : 2),
   },
   {
     id: 'void-weapon-channeling',
@@ -1605,7 +1661,7 @@ export const SOURCES = [
     targets: NO_BOSS,
     bonus: (state, _count, target) => {
       if (target === 'construct' && constructId(state) !== 'vehicle') return 0;
-      return Number(state[modeKeyFor('kinetic-intrinsic')]) === 1 ? 0.15 : 0.10;
+      return modeIs(state, 'kinetic-intrinsic', 1) ? 0.15 : 0.10;
     },
   },
   {
@@ -1616,7 +1672,7 @@ export const SOURCES = [
     name: 'Shield damage type',
     note: 'Elemental damage vs combatant shields',
     info: 'Against combatant shields, elemental damage deals 100% more than Kinetic, and matching-element damage deals 200% more than Kinetic (50% more than a non-matching element).',
-    detail: 'This is separate from weapon damage buffs. Use it to compare shield damage; it never applies to health or constructs.',
+    detail: 'This is separate from weapon damage buffs. Use it to compare shield damage. It never applies to health or constructs.',
     icon: pic('Shielded Foes'),
     mono: true,
     color: C.shield,
@@ -1638,7 +1694,7 @@ export const SOURCES = [
     sub: "Effects",
     name: 'Weapons Stat',
     note: 'Character stat weapon damage bonus',
-    info: 'Weapons Stat adds weapon damage against combatants. Primary/Special weapons gain +0.15% per point, Heavy weapons +0.10% per point. Points 0–100 apply to Minors and Majors; points 101–200 apply to Bosses only.',
+    info: 'Weapons Stat adds weapon damage against combatants. Primary/Special weapons gain +0.15% per point, Heavy weapons +0.10% per point. Points 0–100 apply to Minors and Majors, and points 101–200 apply to Bosses only.',
     detail: 'At 200 stat a Primary/Special weapon has +15% against Bosses. The first 100 points give +15% against Minors/Majors and the second 100 add nothing there. Champions/Minibosses, shields and constructs receive no Weapons Stat bonus.',
     icon: pic('Weapons Stat'),
     mono: true,
@@ -1652,7 +1708,7 @@ export const SOURCES = [
     targets: ALL,
     bonus: (state, count, target, enhanced) => {
       const stat = Number(count) || 0;
-      const rate = (Number(state[modeKeyFor('weapons-stat')]) === 1) ? 0.001 : 0.0015;
+      const rate = modeIs(state, 'weapons-stat', 1) ? 0.001 : 0.0015;
       if (target === 'minor' || target === 'major') return rate * Math.min(stat, 100);
       if (target === 'boss') return rate * Math.max(0, stat - 100);
       return 0;
@@ -1790,6 +1846,7 @@ export const SOURCES = [
     icon: pic('Vexcalibur'),
     color: C.exotic,
     kind: 'toggle',
+    classes: ['titan'],
     bonus: pick(0.25),
   },
   {
@@ -1800,7 +1857,7 @@ export const SOURCES = [
     name: 'Arc Compounding',
     note: 'Vs Arc-blinded targets',
     info: 'Arc sources deal 15% increased damage to targets afflicted by Arc Blind.',
-    detail: 'Only Arc Blind triggers it; Disorient does not.',
+    detail: 'Only Arc Blind triggers it. Disorient does not.',
     icon: pic('Arc Compounding'),
     color: C.amp,
     kind: 'toggle',
@@ -1828,7 +1885,7 @@ export const SOURCES = [
     name: 'Argent Ordnance',
     note: 'Rocket damage with Armor Charge',
     info: 'Firing a Rocket Launcher with Armor Charge grants 15% increased damage for 4.5 seconds.',
-    detail: 'Rocket Launchers only; more stacks are not consumed while active.',
+    detail: 'Rocket Launchers only. More stacks are not consumed while active.',
     icon: pic('Argent Ordnance'),
     color: C.amp,
     kind: 'toggle',
@@ -1847,7 +1904,7 @@ export const SOURCES = [
     color: C.amp,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['primary', 'heavy'], labels: ['Primary (+35%)', 'Heavy (+25%)'], initial: 0 },
-    bonus: (state) => (Number(state[modeKeyFor('argent-quiver')]) === 1 ? 0.25 : 0.35),
+    bonus: (state) => (modeIs(state, 'argent-quiver', 1) ? 0.25 : 0.35),
   },
   {
     id: 'combination-argent-blade',
@@ -1899,14 +1956,14 @@ export const SOURCES = [
     sub: "Artifact Perks",
     name: 'Harsh Refraction',
     note: 'Trace Rifle vs element debuffs',
-    info: 'Trace Rifles deal 50% increased damage to enemies with a matching elemental debuff. Exotics receive 35%; Microcosm receives 20% against any elemental debuff.',
+    info: 'Trace Rifles deal 50% increased damage to combatants with a matching elemental debuff. Exotics receive 35%, and Microcosm receives 20% against any elemental debuff.',
     detail: '4-second window. Element debuffs: Blind/Jolt, Scorch, Suppress/Volatile/Weaken, Slow/Freeze, Sever/Suspend/Unravel.',
     icon: pic('Harsh Refraction'),
     color: C.amp,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['legendary', 'exotic', 'microcosm'], labels: ['Legendary (+50%)', 'Exotic (+35%)', 'Microcosm (+20%)'], initial: 0 },
     bonus: (state) => {
-      const mode = Math.max(0, Math.min(2, Math.round(Number(state[modeKeyFor('harsh-refraction')]) || 0)));
+      const mode = Math.max(0, Math.min(2, Math.round(modeAt(state, 'harsh-refraction'))));
       return [0.50, 0.35, 0.20][mode];
     },
   },
@@ -1933,7 +1990,7 @@ export const SOURCES = [
     name: 'Solo Operative',
     note: 'Solo precision-kill stacks',
     info: 'While solo, precision kills grant 1.2% increased damage per stack, up to 30% at 25 stacks.',
-    detail: 'Stacks up to infinity in game; this card caps at the listed 25× example.',
+    detail: 'Stacks up to infinity in game. This card caps at the listed 25× example.',
     icon: pic('Solo Operative'),
     color: C.amp,
     kind: 'stacks',
@@ -1971,7 +2028,7 @@ export const SOURCES = [
     targets: NO_BOSS,
     bonus: (state, _count, target) => {
       if (!isActive(SOURCE_BY_ID.radiant, state)) return 0;
-      if (Number(state[modeKeyFor('torch')]) !== 1) return 0.05;
+      if (!modeIs(state, 'torch', 1)) return 0.05;
       return target === 'construct' ? 0.20 : 0;
     },
   },
@@ -2088,7 +2145,7 @@ export const SOURCES = [
     name: 'Transcendent Blessing',
     note: 'Dreaming City · per mod',
     info: 'Each mod grants 5% increased damage to all targets in the Dreaming City, up to 25% with 5 mods.',
-    detail: 'Consumable Dreaming City mod; replacing it removes the bonus. Stacks additively with itself.',
+    detail: 'Consumable Dreaming City mod. Replacing it removes the bonus. Stacks additively with itself.',
     icon: pic('Transcendent Blessing'),
     color: C.amp,
     kind: 'stacks',
@@ -2177,7 +2234,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['other', 'hc'], labels: ['Other weapons (+30%)', 'Hand Cannon (+27%)'], initial: 0 },
-    bonus: (state) => (Number(state[modeKeyFor('adagio')]) === 1 ? 0.27 : 0.30),
+    bonus: (state) => (modeIs(state, 'adagio', 1) ? 0.27 : 0.30),
   },
   {
     id: 'adaptive-munitions',
@@ -2196,7 +2253,7 @@ export const SOURCES = [
     targets: SHIELDS_ONLY,
     bonus: (state, count) => {
       const hits = Math.max(1, Math.min(5, Math.round(count)));
-      const mode = Math.max(0, Math.min(2, Math.round(Number(state[modeKeyFor('adaptive-munitions')]) || 0)));
+      const mode = Math.max(0, Math.min(2, Math.round(modeAt(state, 'adaptive-munitions'))));
       if (mode === 1) return Math.min(0.616, 0.308 * hits);
       if (mode === 2) return Math.min(0.70, 0.35 * hits);
       return Math.min(0.70, 0.14 * hits);
@@ -2215,7 +2272,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'stacks',
     stacks: { input: { min: 1, max: 5, step: 1, label: 'stacks', prefix: 'x' }, initial: 5 },
-    bonus: (_state, count) => 0.0667 * Math.max(0, Math.min(5, Math.round(count))),
+    bonus: stackPick([0.067, 0.133, 0.20, 0.266, 0.333]),
   },
   {
     id: 'aggregate-charge',
@@ -2223,8 +2280,8 @@ export const SOURCES = [
     cat: 'perks',
     sub: "Weapon Perks",
     name: 'Aggregate Charge',
-    note: 'Vs elementally debuffed enemies',
-    info: 'Deals 10% / 20% / 30% increased damage against enemies carrying 1 / 2 / 3 unique elemental debuffs.',
+    note: 'Vs elementally debuffed combatants',
+    info: 'Deals 10% / 20% / 30% increased damage against combatants carrying 1 / 2 / 3 unique elemental debuffs.',
     detail: 'Unique debuffs: Blind/Jolt, Scorch/Ignition, Suppression/Volatile/Weaken, Slow/Freeze/Shatter, Sever/Suspend/Unravel.',
     icon: pic('Aggregate Charge'),
     color: C.perk,
@@ -2240,7 +2297,7 @@ export const SOURCES = [
     name: 'All-Star',
     note: 'Ammo brick damage window',
     info: 'Picking up an ammo brick grants 35% increased damage, +100 reload and faster reload for 6 seconds.',
-    detail: 'Kinetic synthesis or special bricks extend it; heavy bricks grant 8 seconds.',
+    detail: 'Kinetic synthesis or special bricks extend it. Heavy bricks grant 8 seconds.',
     icon: pic('All-Star'),
     color: C.perk,
     kind: 'toggle',
@@ -2283,7 +2340,7 @@ export const SOURCES = [
     name: 'Bait and Switch',
     note: 'Hit with all three weapons',
     info: 'Dealing damage with each equipped weapon within 7 seconds grants 30% increased damage for 11 seconds.',
-    detail: 'Cannot be refreshed until it expires; persists through stow.',
+    detail: 'Cannot be refreshed until it expires. Persists through stow.',
     icon: pic('Bait and Switch'),
     color: C.perk,
     kind: 'toggle',
@@ -2345,7 +2402,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['other', 'heavy'], labels: ['Other weapons (+40%)', 'Heavy Sniper / Glaive (+30%)'], initial: 0 },
-    bonus: (state) => (Number(state[modeKeyFor('box-breathing')]) === 1 ? 0.30 : 0.40),
+    bonus: (state) => (modeIs(state, 'box-breathing', 1) ? 0.30 : 0.40),
   },
   {
     id: 'chaos-reshaped',
@@ -2354,7 +2411,7 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Chaos Reshaped',
     note: 'Sustained combat damage',
-    info: 'After maintaining combat for 12 seconds, chaos reshaped x1 grants 20% increased damage; x2 grants 35% and a healing effect.',
+    info: 'After maintaining combat for 12 seconds, chaos reshaped x1 grants 20% increased damage, and x2 grants 35% and a healing effect.',
     detail: 'Dealing or receiving damage refreshes the buff. Stacks persist through stow.',
     icon: pic('Chaos Reshaped'),
     color: C.perk,
@@ -2399,7 +2456,7 @@ export const SOURCES = [
     name: 'Collective Action',
     note: 'Elemental pickup window',
     info: 'Picking up an elemental pickup grants 30% increased damage for a pickup-based duration.',
-    detail: 'Enhanced: 33%. Firesprites and Void Breaches add 8 seconds; other pickups add 4 seconds, up to 16 seconds.',
+    detail: 'Enhanced: 33%. Firesprites and Void Breaches add 8 seconds. Other pickups add 4 seconds, up to 16 seconds.',
     icon: pic('Collective Action'),
     color: C.perk,
     kind: 'toggle',
@@ -2455,7 +2512,7 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Desperate Measures',
     note: 'Kills and ability kills',
-    info: 'Weapon kills grant x1 (10%). Grenade or melee kills grant x2 (20%); another ability kill while x2 is active grants x3 (30%).',
+    info: 'Weapon kills grant x1 (10%). Grenade or melee kills grant x2 (20%), and another ability kill while x2 is active grants x3 (30%).',
     detail: 'Weapon kills refresh the duration. Persists through stow.',
     icon: pic('Desperate Measures'),
     color: C.perk,
@@ -2484,7 +2541,7 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Elemental Honing',
     note: 'Elemental vs kinetic alignment',
-    info: 'Each unique element used grants a stack. Elemental weapon damage rises from 2.5% to 35%; kinetic weapon damage rises from 10% to 40% at x1–x5.',
+    info: 'Each unique element used grants a stack. Elemental weapon damage rises from 2.5% to 35%, and kinetic weapon damage rises from 10% to 40% at x1–x5.',
     detail: 'Kinetic damage does not trigger the buff. Stacks persist through stow.',
     icon: pic('Elemental Honing'),
     color: C.perk,
@@ -2493,7 +2550,7 @@ export const SOURCES = [
     mode: { key: 'weapon', options: ['elemental', 'kinetic'], labels: ['Elemental weapon', 'Kinetic weapon'], initial: 0 },
     bonus: (state, count) => {
       const index = Math.max(0, Math.min(4, Math.round(count) - 1));
-      const kinetic = Number(state[modeKeyFor('elemental-honing')]) === 1;
+      const kinetic = modeIs(state, 'elemental-honing', 1);
       const values = kinetic
         ? [0.10, 0.20, 0.30, 0.35, 0.40]
         : [0.025, 0.10, 0.20, 0.30, 0.35];
@@ -2535,13 +2592,13 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Explosive Light',
     note: 'Orb-charged explosive damage',
-    info: 'Firing consumes a stack. Grenade Launchers receive 60% increased explosive damage; Rocket Launchers receive 25% increased impact and explosive damage.',
+    info: 'Firing consumes a stack. Grenade Launchers receive 60% increased explosive damage, and Rocket Launchers receive 25% increased impact and explosive damage.',
     detail: 'Does not increase Wolfpack Rounds. Stacks are lost on death.',
     icon: pic('Explosive Light'),
     color: C.perk,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['gl', 'rl'], labels: ['Grenade Launcher (+60%)', 'Rocket Launcher (+25%)'], initial: 1 },
-    bonus: (state) => (Number(state[modeKeyFor('explosive-light')]) === 0 ? 0.60 : 0.25),
+    bonus: (state) => (modeIs(state, 'explosive-light', 0) ? 0.60 : 0.25),
   },
   {
     id: 'explosive-payload',
@@ -2550,8 +2607,8 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Explosive Payload',
     note: 'Bodyshot damage increase',
-    info: '50% of non-precision impact damage becomes explosive. Overall bodyshot damage rises by 15% of the weapon\'s bodyshot damage; the precision increase is 15% divided by the precision multiplier.',
-    detail: 'Bodyshot damage is unchanged; precision damage stays roughly the same. The card shows the bodyshot increase.',
+    info: '50% of non-precision impact damage becomes explosive. Overall bodyshot damage rises by 15% of the weapon\'s bodyshot damage. The precision increase is 15% divided by the precision multiplier.',
+    detail: 'Bodyshot damage is unchanged, and precision damage stays roughly the same. The card shows the bodyshot increase.',
     icon: pic('Explosive Payload'),
     color: C.perk,
     kind: 'toggle',
@@ -2593,7 +2650,7 @@ export const SOURCES = [
     name: 'Frenzy',
     note: 'Sustained combat',
     info: 'After maintaining combat for 12 seconds, grants 15% increased damage for 7 seconds.',
-    detail: 'Dealing or receiving damage refreshes it; persists through stow.',
+    detail: 'Dealing or receiving damage refreshes it. Persists through stow.',
     icon: pic('Frenzy'),
     color: C.perk,
     kind: 'toggle',
@@ -2657,7 +2714,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['heavy', 'light'], labels: ['AR/Bow/HC/MG/Scout/Sniper (+20%)', 'Pulse/Sidearm/SMG/Trace (+10%)'], initial: 0 },
-    bonus: (state) => (Number(state[modeKeyFor('gutshot-straight')]) === 1 ? 0.10 : 0.20),
+    bonus: (state) => (modeIs(state, 'gutshot-straight', 1) ? 0.10 : 0.20),
   },
   {
     id: 'harmony',
@@ -2702,7 +2759,7 @@ export const SOURCES = [
       initial: 0,
     },
     bonus: (state) => [0.063, 0.071, 0.10, 0.095, 0.0874, 0.103, 0.0846, 0.0736, 0.0866][
-      Math.max(0, Math.min(8, Math.round(Number(state[modeKeyFor('headseeker')]) || 0)))
+      Math.max(0, Math.min(8, Math.round(modeAt(state, 'headseeker'))))
     ],
   },
   {
@@ -2735,7 +2792,7 @@ export const SOURCES = [
     stacks: { input: { min: 1, max: 50, step: 1, label: 'magazine' }, initial: 50 },
     mode: { key: 'weapon', options: ['standard', 'fusion'], labels: ['Standard', 'Fusion / Aggressive LFR'], initial: 0 },
     bonus: (state, count) => {
-      const fusion = Number(state[modeKeyFor('high-impact-reserves')]) === 1;
+      const fusion = modeIs(state, 'high-impact-reserves', 1);
       const mag = Math.max(1, Math.min(50, Number(count) || 50));
       return lerp(fusion ? 0.103 : 0.121, fusion ? 0.229 : 0.256, 50 - mag, 0, 42.5);
     },
@@ -2753,7 +2810,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['standard', 'high'], labels: ['Standard (+2.2%)', 'High-Impact (+1.03%)'], initial: 0 },
-    bonus: (state) => (Number(state[modeKeyFor('impact-casing')]) === 1 ? 0.0103 : 0.022),
+    bonus: (state) => (modeIs(state, 'impact-casing', 1) ? 0.0103 : 0.022),
   },
   {
     id: 'kickstart',
@@ -2834,7 +2891,7 @@ export const SOURCES = [
     name: 'Master of Arms',
     note: 'Weapon-kill chaining',
     info: 'A weapon kill grants x1 (15%). Another kill while x1 is active grants x2 (25%).',
-    detail: 'x2 drops back to x1 when it expires; persists through stow.',
+    detail: 'x2 drops back to x1 when it expires. Persists through stow.',
     icon: pic('Master of Arms'),
     color: C.perk,
     kind: 'stacks',
@@ -2849,7 +2906,7 @@ export const SOURCES = [
     name: 'Mega Kill Clip',
     note: 'Reload after a kill',
     info: 'Finishing a reload within 10 seconds of a weapon kill grants 40% increased damage for (2 × kills) + 2 seconds.',
-    detail: 'The damage is fixed at 40%; additional kills only extend the duration.',
+    detail: 'The damage is fixed at 40%. Additional kills only extend the duration.',
     icon: pic('Mega Kill Clip'),
     color: C.perk,
     kind: 'toggle',
@@ -2876,9 +2933,9 @@ export const SOURCES = [
     cat: 'perks',
     sub: "Weapon Perks",
     name: 'One for All',
-    note: 'Hit three enemies',
-    info: 'Damaging 3 separate enemies within 3 seconds grants 35% increased damage for 11 seconds.',
-    detail: 'Cannot be refreshed until it expires; persists through stow.',
+    note: 'Hit three combatants',
+    info: 'Damaging 3 separate combatants within 3 seconds grants 35% increased damage for 11 seconds.',
+    detail: 'Cannot be refreshed until it expires. Persists through stow.',
     icon: pic('One for All'),
     color: C.perk,
     kind: 'toggle',
@@ -2892,7 +2949,7 @@ export const SOURCES = [
     name: 'Paracausal Affinity',
     note: 'Alignment-matching kills',
     info: 'Killing with a source matching the weapon\'s alignment grants 20% increased damage for 7 seconds.',
-    detail: 'Light = Arc/Solar/Void; Darkness = Stasis/Strand. Persists through stow.',
+    detail: 'Light = Arc/Solar/Void, and Darkness = Stasis/Strand. Persists through stow.',
     icon: pic('Paracausal Affinity'),
     color: C.perk,
     kind: 'toggle',
@@ -2911,7 +2968,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'stacks',
     stacks: { input: { min: 1, max: 6, step: 1, label: 'stacks', prefix: 'x' }, initial: 6 },
-    bonus: (_state, count, _target, enhanced) => (enhanced ? 0.05 : 0.0417) * Math.max(0, Math.min(6, Math.round(count))),
+    bonus: stackPick([0.0417, 0.0834, 0.125, 0.167, 0.2083, 0.25], [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]),
   },
   {
     id: 'rampage',
@@ -2920,13 +2977,13 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Rampage',
     note: 'Kill stacks',
-    info: 'Weapon kills grant 11% / 22% / 33% increased damage at x1 / x2 / x3.',
-    detail: 'Additional kills refresh the duration; stacks decay one at a time and persist through stow.',
+    info: 'Weapon kills grant 10% / 21% / 33.1% increased damage at x1 / x2 / x3 (11% / 22% / 33% enhanced).',
+    detail: 'Additional kills refresh the duration. Stacks decay one at a time and persist through stow.',
     icon: pic('Rampage'),
     color: C.perk,
     kind: 'stacks',
     stacks: { input: { min: 1, max: 3, step: 1, label: 'stacks', prefix: 'x' }, initial: 3 },
-    bonus: (_state, count) => 0.11 * Math.max(0, Math.min(3, Math.round(count))),
+    bonus: stackPick([0.10, 0.21, 0.331], [0.11, 0.22, 0.33]),
   },
   {
     id: 'reapers-tithe',
@@ -2935,7 +2992,7 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: "Reaper's Tithe",
     note: 'Multi-kill weapon window',
-    info: 'Killing 2 / 3 / 4 enemies at once grants 20% / 30% / 40% increased weapon damage for 15 seconds.',
+    info: 'Killing 2 / 3 / 4 combatants at once grants 20% / 30% / 40% increased weapon damage for 15 seconds.',
     detail: 'Further weapon kills extend the duration. A higher simultaneous kill count does not upgrade an existing buff.',
     icon: pic("Reaper's Tithe"),
     color: C.perk,
@@ -2969,7 +3026,7 @@ export const SOURCES = [
     name: 'Redirection',
     note: 'Consume stacks vs tougher targets',
     info: 'Hits on Rank-and-File build stacks. Hits on Majors, Champions/Minibosses, Bosses and vehicles consume up to 3 stacks for 33/66/100% increased damage (50% per stack enhanced, 100% at 2).',
-    detail: 'Applies to Majors, Champions/Minibosses, Bosses and vehicles only; Minors, shields and non-vehicle constructs take no bonus. Stacks are consumed even on immune hits and persist through stow.',
+    detail: 'Applies to Majors, Champions/Minibosses, Bosses and vehicles only. Minors, shields and non-vehicle constructs take no bonus. Stacks are consumed even on immune hits and persist through stow.',
     icon: pic('Redirection'),
     color: C.perk,
     kind: 'stacks',
@@ -3007,7 +3064,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'toggle',
     mode: { key: 'type', options: ['ground', 'explosive'], labels: ['Grounded heavy (+65%)', 'Explosive/splash (+70%)'], initial: 0 },
-    bonus: (state) => (Number(state[modeKeyFor('shattering-blade')]) === 1 ? 0.70 : 0.65),
+    bonus: (state) => (modeIs(state, 'shattering-blade', 1) ? 0.70 : 0.65),
   },
   {
     id: 'spike-grenades',
@@ -3022,7 +3079,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'toggle',
     mode: { key: 'ammo', options: ['special', 'power'], labels: ['Special (+2.5% total at 100 blast radius)', 'Heavy (+1% total at 100 blast radius)'], initial: 1 },
-    bonus: (state) => (Number(state[modeKeyFor('spike-grenades')]) === 1 ? 0.01 : 0.025),
+    bonus: (state) => (modeIs(state, 'spike-grenades', 1) ? 0.01 : 0.025),
   },
   {
     id: 'stopping-power',
@@ -3059,15 +3116,15 @@ export const SOURCES = [
     cat: 'perks',
     sub: "Weapon Perks",
     name: 'Surrounded',
-    note: 'Within 15m of three enemies',
-    info: 'While within 15 metres of 3 enemies, deals 40% increased damage. Swords and explosive GL/RL damage receive 35%; direct GL/RL impact damage receives 40%.',
+    note: 'Within 15m of three combatants',
+    info: 'While within 15 metres of 3 combatants, deals 40% increased damage. Swords and explosive GL/RL damage receive 35%, and direct GL/RL impact damage receives 40%.',
     detail: 'Enhanced: 47% (35% becomes 41.75%). The buff lingers for 1.5 seconds after the condition ends.',
     icon: pic('Surrounded'),
     color: C.perk,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['explosive', 'impact'], labels: ['Sword / GL / RL explosion', 'GL / RL impact'], initial: 0 },
     bonus: (state, _count, _target, enhanced) => {
-      const impact = Number(state[modeKeyFor('surrounded')]) === 1;
+      const impact = modeIs(state, 'surrounded', 1);
       if (impact) return enhanced ? 0.47 : 0.40;
       return enhanced ? 0.4175 : 0.35;
     },
@@ -3085,7 +3142,7 @@ export const SOURCES = [
     color: C.perk,
     kind: 'stacks',
     stacks: { input: { min: 1, max: 5, step: 1, label: 'stacks', prefix: 'x' }, initial: 5 },
-    bonus: (_state, count) => 0.0667 * Math.max(0, Math.min(5, Math.round(count))),
+    bonus: stackPick([0.067, 0.133, 0.20, 0.266, 0.333]),
   },
   {
     id: 'sword-logic',
@@ -3094,8 +3151,8 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Sword Logic',
     note: 'Stack chosen by rank killed',
-    info: 'The rank of the highest enemy killed sets the buff: Rank-and-File 15%, Elite 25%, Champion/Miniboss 35%, Boss 50%.',
-    detail: 'The buff applies to all targets; the selector is the rank you killed. Persists through stow.',
+    info: 'The rank of the highest combatant killed sets the buff: Rank-and-File 15%, Elite 25%, Champion/Miniboss 35%, Boss 50%.',
+    detail: 'The buff applies to all targets. The selector is the rank you killed. Persists through stow.',
     icon: pic('Sword Logic'),
     color: C.perk,
     kind: 'stacks',
@@ -3110,12 +3167,12 @@ export const SOURCES = [
     name: 'Target Lock',
     note: 'Sustained-hit ramp',
     info: 'Sustained hits ramp damage from 16.7% to 40% over a magazine, averaging about 25%.',
-    detail: 'Enhanced: 18.8% start, 45% cap, 28.1% average. Select the point in the ramp you want to model.',
+    detail: 'Enhanced: 18.8% start, 45% cap, 28.3% average. Select the point in the ramp you want to model.',
     icon: pic('Target Lock'),
     color: C.perk,
     kind: 'stacks',
     stacks: { options: [1, 2, 3], labels: ['Start', 'Average', 'Max'], initial: 2, label: 'ramp' },
-    bonus: stackPick([0.167, 0.25, 0.40], [0.188, 0.281, 0.45]),
+    bonus: stackPick([0.167, 0.25, 0.40], [0.188, 0.283, 0.45]),
   },
   {
     id: 'thermal-atomization',
@@ -3146,8 +3203,8 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Timed Payload',
     note: 'Bodyshot damage increase',
-    info: '55% of non-precision impact damage becomes a timed payload. Overall bodyshot damage rises by 16.5% of the weapon\'s bodyshot damage; the precision increase is smaller.',
-    detail: 'Bodyshot damage is unchanged; precision damage stays roughly the same. The card shows the bodyshot increase.',
+    info: '55% of non-precision impact damage becomes a timed payload. Overall bodyshot damage rises by 16.5% of the weapon\'s bodyshot damage. The precision increase is smaller.',
+    detail: 'Bodyshot damage is unchanged, and precision damage stays roughly the same. The card shows the bodyshot increase.',
     icon: pic('Timed Payload'),
     color: C.perk,
     kind: 'toggle',
@@ -3174,13 +3231,13 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Under-Over',
     note: 'Shield damage',
-    info: 'Deals 55% increased damage against combatant elemental shields and Barrier Champion shields.',
+    info: 'Deals 50% increased damage against combatant elemental shields and Barrier Champion shields (55% enhanced).',
     detail: 'Deals 140% more against combatant overshields, which this calculator does not model. Does not buff splash damage.',
     icon: pic('Under-Over'),
     color: C.perk,
     kind: 'toggle',
     targets: SHIELDS_ONLY,
-    bonus: pick(0.55),
+    bonus: pick(0.50, 0.55),
   },
   {
     id: 'unstoppable-force',
@@ -3190,7 +3247,7 @@ export const SOURCES = [
     name: 'Unstoppable Force',
     note: 'Glaive projectile damage while blocking',
     info: 'Blocking damage with a Glaive shield grants 20% increased projectile damage for 4.5 seconds.',
-    detail: 'Removed when you stop blocking; further blocked damage refreshes it.',
+    detail: 'Removed when you stop blocking. Further blocked damage refreshes it.',
     icon: pic('Unstoppable Force'),
     color: C.perk,
     kind: 'toggle',
@@ -3212,7 +3269,7 @@ export const SOURCES = [
     targets: BOSSISH,
     bonus: (state, _count, target) => {
       if (target === 'construct' && constructId(state) !== 'vehicle') return 0;
-      const mode = Math.max(0, Math.min(2, Math.round(Number(state[modeKeyFor('vorpal-weapon')]) || 0)));
+      const mode = Math.max(0, Math.min(2, Math.round(modeAt(state, 'vorpal-weapon'))));
       return [0.20, 0.15, 0.10][mode];
     },
   },
@@ -3253,7 +3310,7 @@ export const SOURCES = [
     name: 'Advanced Reflexes',
     note: 'Damage-response window',
     info: 'ADS or guarding within 1.5 seconds of taking damage grants 5% increased damage for 7.5 seconds.',
-    detail: 'Cannot be refreshed until it expires; persists through stow.',
+    detail: 'Cannot be refreshed until it expires. Persists through stow.',
     icon: pic('Advanced Reflexes'),
     color: C.origin,
     kind: 'toggle',
@@ -3272,7 +3329,7 @@ export const SOURCES = [
     color: C.origin,
     kind: 'toggle',
     mode: { key: 'weapon', options: ['other', 'lfr'], labels: ['Bow/Glaive/MG/Pulse/Trace (+10.78%)', 'Linear Fusion (+8.88%)'], initial: 0 },
-    bonus: (state) => (Number(state[modeKeyFor('ambush')]) === 1 ? 0.0888 : 0.1078),
+    bonus: (state) => (modeIs(state, 'ambush', 1) ? 0.0888 : 0.1078),
   },
   {
     id: 'crossing-over',
@@ -3311,7 +3368,7 @@ export const SOURCES = [
     sub: "Origin Traits",
     name: "Forge's Kin",
     note: 'Black Armory stacking trait',
-    info: 'With 2 Black Armory weapons, grants 5% increased damage; with 3, 10%. A single weapon grants no damage bonus.',
+    info: 'With 2 Black Armory weapons, grants 5% increased damage, and 10% with 3. A single weapon grants no damage bonus.',
     detail: 'Enhanced: 6.5% / 13%. Also grants reload and ammo generation.',
     icon: pic("Forge's Kin"),
     color: C.origin,
@@ -3335,13 +3392,35 @@ export const SOURCES = [
     bonus: (_state, count) => 0.014 * Math.max(0, Math.min(5, Math.round(count))),
   },
   {
+    id: 'hakke-breach-armaments',
+    code: 'hba',
+    cat: 'perks',
+    sub: "Origin Traits",
+    name: 'Häkke Breach Armaments',
+    note: 'Construct damage',
+    info: 'Deals increased damage to constructs and vehicles: 15% to vehicles and automatons, 30% to turrets/sentries/emplacements, 45% to Stasis crystals.',
+    detail: 'Only affects constructs. Does not change combatant-rank damage.',
+    icon: pic('Häkke Breach Armaments'),
+    color: C.origin,
+    kind: 'toggle',
+    targets: CONSTRUCTS_ONLY,
+    bonus: (state) => ({
+      vehicle: 0.15,
+      automaton: 0.15,
+      turret: 0.30,
+      sentry: 0.30,
+      emplacement: 0.30,
+      crystal: 0.45,
+    }[constructId(state)] ?? 0.15),
+  },
+  {
     id: 'harmonic-resonance',
     code: 'hr',
     cat: 'perks',
     sub: "Origin Traits",
     name: 'Harmonic Resonance',
     note: 'Dread and Lucent Hive only',
-    info: 'With 2 Root of Nightmares weapons, deals 3.33% increased damage; with 3, 10%.',
+    info: 'With 2 Root of Nightmares weapons, deals 3.33% increased damage, and 10% with 3.',
     detail: 'Only applies to Dread Combatants (including Nezarec) and Lucent Hive Lightbearers. Does nothing to Guardians.',
     icon: pic('Harmonic Resonance'),
     color: C.origin,
@@ -3362,28 +3441,6 @@ export const SOURCES = [
     color: C.origin,
     kind: 'toggle',
     bonus: pick(0.10),
-  },
-  {
-    id: 'hakke-breach-armaments',
-    code: 'hba',
-    cat: 'perks',
-    sub: "Origin Traits",
-    name: 'Häkke Breach Armaments',
-    note: 'Construct damage',
-    info: 'Deals increased damage to constructs and vehicles: 15% to vehicles and automatons, 30% to turrets/sentries/emplacements, 45% to Stasis crystals.',
-    detail: 'Only affects constructs; does not change combatant-rank damage.',
-    icon: pic('Häkke Breach Armaments'),
-    color: C.origin,
-    kind: 'toggle',
-    targets: CONSTRUCTS_ONLY,
-    bonus: (state) => ({
-      vehicle: 0.15,
-      automaton: 0.15,
-      turret: 0.30,
-      sentry: 0.30,
-      emplacement: 0.30,
-      crystal: 0.45,
-    }[constructId(state)] ?? 0.15),
   },
   {
     id: 'imperial-allegiance',
@@ -3423,7 +3480,7 @@ export const SOURCES = [
     name: 'Photoinhibition',
     note: 'Shield damage',
     info: 'Deals 35% increased damage against combatant elemental shields and Barrier Champion shields.',
-    detail: 'Enhanced: 40%. Breaking a matching shield disorients nearby enemies.',
+    detail: 'Enhanced: 40%. Breaking a matching shield disorients nearby combatants.',
     icon: pic('Photoinhibition'),
     color: C.origin,
     kind: 'toggle',
@@ -3455,7 +3512,7 @@ export const SOURCES = [
     name: 'Activity Surge',
     note: '25% elemental activity boost',
     info: 'Activity Surge or the Elemental Surge boon grants 25% increased matching-element damage.',
-    detail: 'Stacks with Armor Surges. Does not stack with Overcharge; the activity group keeps the highest.',
+    detail: 'Stacks with Armor Surges. Does not stack with Overcharge. The activity group keeps the highest.',
     icon: pic('Activity Surge'),
     mono: true,
     color: C.activity,
@@ -3471,7 +3528,7 @@ export const SOURCES = [
     name: 'Overcharge',
     note: '25% overcharged weapon boost',
     info: 'Global or specific Overcharged Weapons grant 25% increased damage.',
-    detail: 'Does not stack with Activity Surge; one instance only. Stacks with Armor Surges.',
+    detail: 'Does not stack with Activity Surge. One instance only. Stacks with Armor Surges.',
     icon: pic('Overcharge'),
     color: C.activity,
     kind: 'toggle',
@@ -3486,7 +3543,7 @@ export const SOURCES = [
     name: 'Air Superiority',
     note: 'Boon · while airborne',
     info: 'While airborne, grants 30% increased weapon and ability damage.',
-    detail: 'The negative Air Superiority modifier instead increases airborne combatant damage; this is the positive boon.',
+    detail: 'The negative Air Superiority modifier instead increases airborne combatant damage. This is the positive boon.',
     icon: pic('Air Superiority'),
     mono: true,
     color: C.activity,
@@ -3596,6 +3653,11 @@ const MODE_GROUP = new Set(['global', 'empowering', 'surge', 'activity']);
 const modeKeyFor = (id) => `__mode:${id}`;
 
 export const modeKey = (source) => modeKeyFor(source.id);
+
+/** The selected mode index for any source, read from a bonus callback. */
+const modeAt = (state, id) => Number(state[modeKeyFor(id)]) || 0;
+
+const modeIs = (state, id, index) => modeAt(state, id) === index;
 
 export const stacksIn = (state, id) => {
   const value = state?.[id];
@@ -3712,31 +3774,40 @@ export const surgeBonusFor = (tier) => {
   return [0.10, 0.17, 0.22, 0.25][n - 1] ?? 0;
 };
 
-/** True when a source grants Radiant or the Radiant card is toggled by hand. */
-export const radiantActive = (state) => Boolean(state) && (
-  Boolean(state.radiant)
-  || SOURCES.some((source) => source.id !== 'radiant' && source.radiant && isActive(source, state))
+/**
+ * The buff card a source is tied to: either the card itself (Radiant, Blessing of the Sky)
+ * or a provider that grants it and contributes no bonus of its own.
+ */
+export const grantCard = (source) => (
+  source.radiant ? 'radiant' : source.blessing ? 'blessing-of-the-sky' : ''
 );
 
-/** The active source granting Radiant, if any. Every grant is the same 20% buff. */
-export const radiantProvider = (state) => {
-  for (const source of SOURCES) {
-    if (source.id === 'radiant' || !source.radiant || !isActive(source, state)) continue;
-    return source;
-  }
-  return null;
-};
+/** True when a buff card is toggled by hand or granted by an active source. */
+export const grantActive = (state, card) => Boolean(state) && (
+  Boolean(state[card])
+  || SOURCES.some((source) => source.id !== card && grantCard(source) === card && isActive(source, state))
+);
+
+/** The active source granting a buff card, if any. */
+export const grantProvider = (state, card) => SOURCES.find(
+  (source) => source.id !== card && grantCard(source) === card && isActive(source, state),
+) ?? null;
 
 export const isActive = (source, state) => {
   if (!state) return false;
   if (source.id === 'weaken') return weakenTier(state) > 0;
   if (source.id === 'weapon-surge') return surgeTier(state) > 0;
-  if (source.id === 'radiant') return radiantActive(state);
+  if (grantCard(source) === source.id) return grantActive(state, source.id);
   if (source.kind === 'stat') return true;
   const value = state[stateKey(source)];
   if (source.kind === 'stacks') return stacksIn(state, stateKey(source)) > 0;
   return Boolean(value);
 };
+
+/** A card counts as active when its stat is non-zero or the source is on. */
+export const isCounted = (source, state) => (
+  source.kind === 'stat' ? Number(state[stateKey(source)]) > 0 : isActive(source, state)
+);
 
 /** Sources suppressed by another active source (Divinity and strong Weakens override Particle Reconstruction). */
 export const isBlocked = (source, state) => {
@@ -3788,10 +3859,10 @@ export const valueAt = (source, state, count, target = 'boss') => {
 /** Base and enhanced display values for the details dialog. */
 export const valuesFor = (source, state, countOverride) => {
   const count = countOverride ?? countFor(source, state);
+  const baseState = { ...state, __enhanced: false };
+  const enhancedState = { ...state, __enhanced: true };
   const result = {};
   for (const target of TARGETS) {
-    const baseState = { ...state, __enhanced: false };
-    const enhancedState = { ...state, __enhanced: true };
     result[target.id] = {
       base: valueAt(source, baseState, count, target.id),
       enhanced: valueAt(source, enhancedState, count, target.id),
@@ -3921,11 +3992,7 @@ export const compute = (state) => {
     };
   }
 
-  const activeCount = SOURCES.filter((source) => (
-    source.kind === 'stat'
-      ? Number(state[stateKey(source)]) > 0
-      : isActive(source, state)
-  )).length;
+  const activeCount = SOURCES.filter((source) => isCounted(source, state)).length;
 
   return {
     perTarget,
@@ -3979,8 +4046,10 @@ const encodeCsv = (state) => {
 
   for (const source of SOURCES) {
     const key = stateKey(source);
-    // Radiant granted by a source travels with that source, not as a manual toggle.
-    const active = source.id === 'radiant' ? Boolean(state[key]) : isActive(source, state);
+    // Granted buffs (Radiant, Blessing of the Sky) encode their manual toggle only, so a
+    // grant keeps travelling through its provider.
+    const manualOnly = source.id === 'radiant' || source.id === 'blessing-of-the-sky';
+    const active = manualOnly ? Boolean(state[key]) : isActive(source, state);
     const mode = source.mode ? modeIndex(state, source) : 0;
     const modeChanged = source.mode && mode !== source.mode.initial;
 

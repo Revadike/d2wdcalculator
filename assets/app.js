@@ -33,8 +33,9 @@ import {
   surgeTier,
   highestSurgeProvider,
   surgeGrantFor,
-  radiantBonusFor,
-  radiantProvider,
+  grantCard,
+  grantProvider,
+  isCounted,
   stateKey,
   modeKey,
   modeIndex,
@@ -65,8 +66,6 @@ const GLYPHS = {
 const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name] ?? GLYPHS.shield}</svg>`;
 
 /* Colours */
-
-const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
 const rgbToHsl = (r, g, b) => {
   r /= 255; g /= 255; b /= 255;
@@ -152,7 +151,6 @@ let selectedTarget = 'boss';
 const SPANNING_TARGET = 'champion';
 let pinned = new Set();
 let lastActive = new Set();
-let urlTimer = 0;
 let toastTimer = 0;
 let refs = {};
 let groupRefs = {};
@@ -160,13 +158,13 @@ let targetRefs = {};
 
 /* Helpers */
 
-const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-}[c]));
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
 const fmtNum = (n, digits) => {
   if (n === Infinity) return '∞';
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return 'N/A';
   return n.toFixed(digits).replace(/\.?0+$/, '');
 };
 
@@ -198,9 +196,7 @@ const haystack = (source) => {
   return haystacks[source.id];
 };
 
-const cardActive = (source) => (source.kind === 'stat'
-  ? Number(state[stateKey(source)]) > 0
-  : isActive(source, state));
+const cardActive = (source) => isCounted(source, state);
 
 const displayCount = (source) => {
   const key = stateKey(source);
@@ -239,18 +235,17 @@ const sourceInput = (source) => (source.kind === 'stat' ? source.stat.input : so
 
 const canClear = (source) => sourceInput(source).min === 0;
 
-const modeLabelFor = (source) => {
-  if (!source.mode) return '';
-  return {
-    ammo: 'Ammo type',
-    weapon: 'Weapon',
-    type: 'Type',
-    cage: 'Cage',
-    trigger: 'Trigger',
-    target: 'Target',
-    frame: 'Frame',
-  }[source.mode.key] ?? 'Mode';
+const MODE_LABELS = {
+  ammo: 'Ammo type',
+  weapon: 'Weapon',
+  type: 'Type',
+  cage: 'Cage',
+  trigger: 'Trigger',
+  target: 'Target',
+  frame: 'Frame',
 };
+
+const modeLabelFor = (source) => (source.mode ? MODE_LABELS[source.mode.key] ?? 'Mode' : '');
 
 const theTarget = () => TARGET_BY_ID[selectedTarget] ?? TARGET_BY_ID.boss;
 
@@ -288,12 +283,9 @@ const syncUrlNow = () => {
   }
 };
 
-const scheduleUrl = () => {
-  window.clearTimeout(urlTimer);
-  syncUrlNow();
-};
-
 /* Markup */
+
+const GRANT_VALUE = { radiant: 'Radiant', 'blessing-of-the-sky': 'Blessing' };
 
 const iconHTML = (source) => {
   if (source.icon) {
@@ -392,7 +384,6 @@ const groupHTML = (category) => {
       </span>
     </button>
     <div class="cards" id="group-${category.id}">${cards}</div>
-    <p class="group__empty" data-role="group-empty" hidden></p>
   </section>`;
 };
 
@@ -410,18 +401,24 @@ const targetHTML = (target) => `<button class="target-card" type="button" data-t
       <span class="hint" aria-hidden="true" aria-label="${esc(target.note)}">?</span>
       <strong class="target-card__value" data-target-value="${target.id}">0%</strong>
     </span>
-    <span class="sr-only" id="target-note-${target.id}" aria-hidden="true">${esc(target.note)}</span>
+    <span class="sr-only" id="target-note-${target.id}">${esc(target.note)}</span>
   </button>`;
 
 /* Build & cache */
 
-const wireIconFallbacks = (root) => {
-  root.querySelectorAll('.card__icon img').forEach((img) => {
+const attachIconFallback = (host, source) => {
+  const img = host.querySelector('img');
+  if (img) {
     img.addEventListener('error', () => {
-      const card = img.closest('.card');
-      const source = card && SOURCE_BY_ID[card.getAttribute('data-id')];
-      if (card && source) card.querySelector('.card__icon').innerHTML = svg(source.glyph ?? 'weapon');
+      host.innerHTML = svg(source.glyph ?? 'weapon');
     }, { once: true });
+  }
+};
+
+const wireIconFallbacks = (root) => {
+  root.querySelectorAll('.card').forEach((card) => {
+    const source = SOURCE_BY_ID[card.getAttribute('data-id')];
+    if (source) attachIconFallback(card.querySelector('.card__icon'), source);
   });
 };
 
@@ -448,7 +445,6 @@ const cacheRefs = () => {
       el,
       head: el.querySelector('.group__head'),
       count: el.querySelector('[data-role="catcount"]'),
-      empty: el.querySelector('[data-role="group-empty"]'),
       cards: el.querySelector('.cards'),
     };
   });
@@ -490,6 +486,9 @@ const build = () => {
 };
 
 /* Rendering */
+
+/* Sources that only reach constructs when they are vehicles. */
+const VEHICLES_ONLY = new Set(['kinetic-intrinsic', 'vorpal-weapon', 'redirection']);
 
 const interactionChip = (source) => {
   if (!isActive(source, state)) return '';
@@ -546,21 +545,17 @@ const interactionChip = (source) => {
     return granted;
   }
 
-  if (source.radiant && source.id !== 'radiant') {
-    if (target.id === 'champion' && isActive(SOURCE_BY_ID['well-of-radiance'], state)) {
+  const granted = grantCard(source);
+  if (granted) {
+    // Well of Radiance's 25% overrides Radiant's 30% against Champions.
+    if (granted === 'radiant' && target.id === 'champion' && isActive(SOURCE_BY_ID['well-of-radiance'], state)) {
       return 'Overridden by <strong>Well of Radiance</strong> vs Champions';
     }
-    return 'Grants <strong>Radiant</strong>';
-  }
-
-  if (source.id === 'radiant') {
-    if (target.id === 'champion' && isActive(SOURCE_BY_ID['well-of-radiance'], state)) {
-      return 'Overridden by <strong>Well of Radiance</strong> vs Champions';
-    }
-    const provider = radiantProvider(state);
+    if (granted !== source.id) return `Grants <strong>${esc(SOURCE_BY_ID[granted].name)}</strong>`;
     const leader = groupLeader(state, source, target.id);
-    if (leader) return `${Math.round(radiantBonusFor(target.id) * 100)}% · Superseded by <strong>${esc(leader.source.name)}</strong>`;
-    return provider ? `Granted by <strong>${esc(provider.name)}</strong>` : 'Manual <strong>Radiant</strong>';
+    if (leader) return `${Math.round(targetValue(source) * 100)}% · Superseded by <strong>${esc(leader.source.name)}</strong>`;
+    const provider = grantProvider(state, granted);
+    return provider ? `Granted by <strong>${esc(provider.name)}</strong>` : `Manual <strong>${esc(source.name)}</strong>`;
   }
 
   if (source.id === 'well-of-radiance' && target.id === 'champion'
@@ -584,11 +579,8 @@ const interactionChip = (source) => {
   }
   if (!appliesTo(source, target)) return `Does not apply to <strong>${esc(target.name)}</strong>`;
   if (source.bossScale && target.id === 'boss') return 'Bosses take <strong>33%</strong> less';
-  if (source.id === 'kinetic-intrinsic' && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
-  if (source.id === 'vorpal-weapon' && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
-  if (source.id === 'redirection' && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
+  if (VEHICLES_ONLY.has(source.id) && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
   if (source.group === 'melee') return 'Melee bonuses add together';
-  if (source.id === 'shield-damage-type') return 'Shields only';
   if (source.id === 'torch' && !isActive(SOURCE_BY_ID.radiant, state)) return 'Requires Radiant';
   if (source.id === 'weapons-stat') {
     if (target.id === 'boss') return 'Stat 101–200 only';
@@ -604,28 +596,29 @@ const updateCard = (source) => {
   const active = cardActive(source);
   const count = displayCount(source);
   const value = targetValue(source, count);
-  const grant = source.weakenGrant;
+  const weakenGrant = source.weakenGrant;
   const surge = source.surgeGrant ? surgeGrantFor(source, state) : 0;
-  const radiant = Boolean(source.radiant) && source.id !== 'radiant';
+  const granted = grantCard(source);
+  const isProvider = Boolean(granted) && granted !== source.id;
 
   ref.el.classList.toggle('is-active', active);
-  ref.el.classList.toggle('is-zero', !source.penalty && !grant && !surge && !radiant && source.id !== 'expanding-abyss' && value <= 0);
+  ref.el.classList.toggle('is-zero', !source.penalty && !weakenGrant && !surge && !isProvider && source.id !== 'expanding-abyss' && value <= 0);
   if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
-  if (grant) {
-    ref.value.textContent = `Weaken ${grant}%`;
+  if (weakenGrant) {
+    ref.value.textContent = 'Weaken';
   } else if (surge) {
     ref.value.textContent = `Surge x${surge}`;
-  } else if (radiant) {
-    ref.value.textContent = 'Radiant';
+  } else if (isProvider) {
+    ref.value.textContent = GRANT_VALUE[granted];
   } else if (source.id === 'expanding-abyss') {
     const raw = weakenTier(state);
     const expanded = expandedWeaken(state);
-    ref.value.textContent = !active ? '—' : !raw ? 'Requires Weaken' : expanded > raw ? `${raw}→${expanded}%` : 'No gain';
+    ref.value.textContent = !active ? 'N/A' : !raw ? 'Requires Weaken' : expanded > raw ? `${raw}→${expanded}%` : 'No gain';
   } else {
     ref.value.textContent = fmtPct(value);
   }
-  ref.value.classList.toggle('is-grant', Boolean(grant) || Boolean(surge) || Boolean(radiant) || source.id === 'expanding-abyss');
+  ref.value.classList.toggle('is-grant', Boolean(weakenGrant) || Boolean(surge) || isProvider || source.id === 'expanding-abyss');
 
   if (ref.number) ref.number.value = String(count);
   if (ref.select) ref.select.value = String(count);
@@ -661,7 +654,7 @@ const matchesClassFilter = (source) => (
 const updateGroup = (category) => {
   const group = groupRefs[category.id];
   if (!group) return;
-  const list = SOURCES.filter((source) => source.cat === category.id).filter(matchesClassFilter);
+  const list = SOURCES.filter((source) => source.cat === category.id && matchesClassFilter(source));
   const active = list.filter(cardActive).length;
   const visible = list.filter((source) => refs[source.id] && !refs[source.id].el.hidden).length;
   group.count.textContent = `${active}/${visible}`;
@@ -710,7 +703,7 @@ const updateAll = () => {
   trackActivePins();
   applyFilter();
   saveState();
-  scheduleUrl();
+  syncUrlNow();
   return result;
 };
 
@@ -798,7 +791,6 @@ const applyFilter = (expandGroups = false) => {
       }
       if (head) head.hidden = !filled;
     }
-    if (group.empty) group.empty.hidden = true;
   });
 
   const empty = document.getElementById('empty');
@@ -825,16 +817,11 @@ const toast = (message) => {
 
 const toggleSource = (source) => {
   if (source.kind === 'stat') return;
-  if (source.id === 'weaken' && highestWeakenProvider(state)) {
-    toast('Weaken is granted by an active source');
-    return;
-  }
-  if (source.id === 'weapon-surge' && highestSurgeProvider(state)) {
-    toast('Weapon Surge is granted by an active source');
-    return;
-  }
-  if (source.id === 'radiant' && radiantProvider(state)) {
-    toast('Radiant is granted by an active source');
+  const grantedBy = (source.id === 'weaken' && highestWeakenProvider(state))
+    || (source.id === 'weapon-surge' && highestSurgeProvider(state))
+    || (grantCard(source) === source.id && grantProvider(state, source.id));
+  if (grantedBy) {
+    toast(`${source.name} is granted by an active source`);
     return;
   }
   if (isActive(source, state)) {
@@ -911,12 +898,7 @@ const openInfo = (id) => {
   iconHost.style.cssText = colorVars(source.color);
   iconHost.style.color = 'var(--cat)';
   iconHost.innerHTML = iconHTML(source);
-  const image = iconHost.querySelector('img');
-  if (image) {
-    image.addEventListener('error', () => {
-      iconHost.innerHTML = svg(source.glyph ?? 'weapon');
-    }, { once: true });
-  }
+  attachIconFallback(iconHost, source);
 
   const bits = [category.name];
   if (source.mode) bits.push(`${modeLabelFor(source)}: ${cleanLabel(modeLabel(state, source))}`);
@@ -926,14 +908,16 @@ const openInfo = (id) => {
   const current = targetValue(source, count);
   const cardTarget = TARGET_BY_ID[cardTargetId(source)];
   const activeLabel = source.kind === 'stat' ? 'always applied' : (isActive(source, state) ? 'active' : 'not active');
+  const granted = grantCard(source);
+  const grantor = granted === source.id ? grantProvider(state, granted) : null;
   if (source.weakenGrant) {
     document.getElementById('dialogValue').innerHTML = `Grants <strong>Weaken ${source.weakenGrant}%</strong> · ${activeLabel}`;
   } else if (source.surgeGrant) {
     document.getElementById('dialogValue').innerHTML = `Grants <strong>Weapon Surge x${surgeGrantFor(source, state)}</strong> · ${activeLabel}`;
-  } else if (source.radiant && source.id !== 'radiant') {
-    document.getElementById('dialogValue').innerHTML = `Grants <strong>Radiant</strong> · ${activeLabel}`;
-  } else if (source.id === 'radiant' && radiantProvider(state)) {
-    document.getElementById('dialogValue').innerHTML = `Value vs <strong>${esc(cardTarget.name)}</strong>: <strong>${fmtPct(current)}</strong> (granted by <strong>${esc(radiantProvider(state).name)}</strong>) · ${activeLabel}`;
+  } else if (granted && granted !== source.id) {
+    document.getElementById('dialogValue').innerHTML = `Grants <strong>${esc(SOURCE_BY_ID[granted].name)}</strong> · ${activeLabel}`;
+  } else if (grantor) {
+    document.getElementById('dialogValue').innerHTML = `Value vs <strong>${esc(cardTarget.name)}</strong>: <strong>${fmtPct(current)}</strong> (granted by <strong>${esc(grantor.name)}</strong>) · ${activeLabel}`;
   } else if (source.id === 'expanding-abyss') {
     const raw = weakenTier(state);
     const mapping = raw ? `${raw}% → ${expandedWeaken(state)}%` : 'Requires Weaken';
@@ -947,13 +931,15 @@ const openInfo = (id) => {
   document.getElementById('dialogDetail').textContent = source.detail ?? '';
 
   if (source.weakenGrant) {
-    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weaken. The Weaken card applies the damage increase; only the strongest Global Debuff counts.</p>';
+    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weaken. The Weaken card applies the damage increase. Only the strongest Global Debuff counts.</p>';
   } else if (source.surgeGrant) {
-    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weapon Surge. The Weapon Surge card applies the damage increase; only the highest same-element surge counts.</p>';
-  } else if (source.radiant && source.id !== 'radiant') {
-    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Radiant. The Radiant card applies the damage increase (30% against Champions); Empowering buffs do not stack.</p>';
+    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">This source grants Weapon Surge. The Weapon Surge card applies the damage increase. Only the highest same-element surge counts.</p>';
+  } else if (granted && granted !== source.id) {
+    const name = esc(SOURCE_BY_ID[granted].name);
+    const champions = granted === 'radiant' ? ' (30% against Champions)' : '';
+    document.getElementById('dialogTargets').innerHTML = `<p class="dialog__detail">This source grants ${name}. The ${name} card applies the damage increase${champions}, and Empowering buffs do not stack.</p>`;
   } else if (source.modifierOnly) {
-    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">Void damage only. Sets Weaken to 25% / 35% / 40%; Divinity is unaffected. If another Global Debuff is stronger, there is no extra gain.</p>';
+    document.getElementById('dialogTargets').innerHTML = '<p class="dialog__detail">Void damage only. Sets Weaken to 25% / 35% / 40%. Divinity is unaffected. If another Global Debuff is stronger, there is no extra gain.</p>';
   } else {
     const values = valuesFor(source, state, count);
     const rows = TARGETS.map((target) => {
@@ -1067,24 +1053,27 @@ const toggleTheme = () => {
 
 /* Events */
 
+/** The source that owns the card containing `el`. */
+const sourceOf = (el) => SOURCE_BY_ID[el.closest('.card').getAttribute('data-id')];
+
 const bind = () => {
   const list = document.getElementById('list');
   list.addEventListener('click', (event) => {
     const segment = event.target.closest('.seg__btn');
     if (segment) {
-      setStack(SOURCE_BY_ID[segment.closest('.card').getAttribute('data-id')], Number(segment.getAttribute('data-n')));
+      setStack(sourceOf(segment), Number(segment.getAttribute('data-n')));
       return;
     }
     const max = event.target.closest('[data-role="max"]');
     if (max) {
-      const source = SOURCE_BY_ID[max.closest('.card').getAttribute('data-id')];
+      const source = sourceOf(max);
       const clear = canClear(source) && displayCount(source) > 0;
       setNumber(source, clear ? 0 : sourceInput(source).max);
       return;
     }
     const info = event.target.closest('[data-role="info"]');
     if (info) {
-      openInfo(info.closest('.card').getAttribute('data-id'));
+      openInfo(sourceOf(info).id);
       return;
     }
     const head = event.target.closest('.group__head');
@@ -1094,7 +1083,7 @@ const bind = () => {
     }
     const toggle = event.target.closest('[data-role="toggle"]');
     if (toggle) {
-      toggleSource(SOURCE_BY_ID[toggle.closest('.card').getAttribute('data-id')]);
+      toggleSource(sourceOf(toggle));
       return;
     }
     const card = event.target.closest('.card');
@@ -1107,16 +1096,16 @@ const bind = () => {
   list.addEventListener('change', (event) => {
     const number = event.target.closest('[data-role="number"]');
     if (number) {
-      setNumber(SOURCE_BY_ID[number.closest('.card').getAttribute('data-id')], number.value);
+      setNumber(sourceOf(number), number.value);
       return;
     }
     const mode = event.target.closest('[data-role="mode-select"]');
     if (mode) {
-      setMode(SOURCE_BY_ID[mode.closest('.card').getAttribute('data-id')], mode.value);
+      setMode(sourceOf(mode), mode.value);
       return;
     }
     const select = event.target.closest('[data-role="stack-select"]');
-    if (select) setStack(SOURCE_BY_ID[select.closest('.card').getAttribute('data-id')], Number(select.value));
+    if (select) setStack(sourceOf(select), Number(select.value));
   });
 
   list.addEventListener('keydown', (event) => {

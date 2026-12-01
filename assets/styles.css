@@ -1,10 +1,4 @@
-﻿/* Destiny 2 Damage Resist Calculator */
-
-@property --deg {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: true;
-}
+﻿/* Destiny 2 Weapon Damage Calculator */
 
 :root {
   color-scheme: dark;
@@ -25,7 +19,6 @@
   --gold: #e7c873;
   --good: #57d9a3;
   --bad: #ff8080;
-  --track: rgba(255, 255, 255, 0.07);
   --shadow: 0 24px 60px -34px rgba(0, 0, 0, 0.95);
   --radius-lg: 20px;
   --radius: 14px;
@@ -53,7 +46,6 @@ html[data-theme='light'] {
   --gold: #a97c14;
   --good: #148a5b;
   --bad: #c23b3b;
-  --track: rgba(14, 18, 33, 0.09);
   --shadow: 0 20px 50px -34px rgba(30, 36, 60, 0.45);
 }
 
@@ -374,144 +366,12 @@ html[data-theme='light'] .topseg[data-pos='1'] .topseg__icon:nth-child(2) {
   background: transparent;
 }
 
-/* Gauge */
-
-.gauge {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 4px 0 18px;
-}
-
-.gauge__ring {
-  --size: 186px;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  position: relative;
-  background: conic-gradient(from 0deg,
-      var(--accent) 0deg,
-      var(--accent-2) var(--deg, 0deg),
-      var(--track) var(--deg, 0deg));
-  transition: --deg 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 0 34px -18px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
-.gauge__ring::before {
-  content: '';
-  position: absolute;
-  inset: 11px;
-  border-radius: 50%;
-  background: var(--panel-solid);
-  border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-.gauge__inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 0 18px;
-  text-align: center;
-}
-
-.gauge__value {
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.gauge__label {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  line-height: 1.3;
-}
-
-.gauge__meta {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-}
-
-.gauge__stat {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-  text-align: center;
-}
-
-.gauge__stat-label {
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--muted);
-}
-
-.gauge__stat strong {
-  font-size: 0.98rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .results__subhead {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.13em;
   color: var(--muted);
   margin: 2px 2px 10px;
-}
-
-.ehp {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.ehp-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel-raised);
-  min-width: 0;
-}
-
-.ehp-card__label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.72rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.ehp-card__value {
-  font-size: 1.06rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-
-.ehp-card--total {
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
-  background: linear-gradient(135deg,
-      color-mix(in srgb, var(--accent) 16%, transparent),
-      color-mix(in srgb, var(--accent-2) 10%, transparent));
 }
 
 .hint {
@@ -873,16 +733,6 @@ html[data-theme='light'] .topseg[data-pos='1'] .topseg__icon:nth-child(2) {
   display: none;
 }
 
-.group__empty {
-  margin: 0 6px 12px;
-  padding: 14px 16px;
-  border: 1px dashed var(--line);
-  border-radius: 12px;
-  color: var(--muted);
-  font-size: 0.82rem;
-  text-align: center;
-}
-
 /* Cards */
 
 .card,
@@ -939,20 +789,6 @@ html[data-theme='light'] .dialog__icon {
 
 .card.is-active::before {
   opacity: 1;
-}
-
-/* Out of chest mod slots: visible but not equippable. */
-.card.is-locked {
-  opacity: 0.55;
-}
-
-.card.is-locked:hover {
-  border-color: var(--line);
-  background: var(--panel);
-}
-
-.card.is-locked .card__main {
-  cursor: not-allowed;
 }
 
 .card[hidden] {
@@ -1061,23 +897,11 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
   background: color-mix(in srgb, var(--cat) 20%, transparent);
 }
 
-.card__value.is-negative {
-  color: var(--bad);
-  border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
-}
-
 .card__value.is-grant {
   font-size: 0.7rem;
   letter-spacing: 0.01em;
   background: color-mix(in srgb, var(--cat) 18%, transparent);
   border-color: color-mix(in srgb, var(--cat) 42%, var(--line));
-}
-
-.card__value.is-stat {
-  font-size: 0.7rem;
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--cat) 35%, var(--line));
-  background: color-mix(in srgb, var(--cat) 10%, transparent);
 }
 
 .card__main--stat {
@@ -1456,17 +1280,8 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
   color: var(--muted);
 }
 
-.dialog__detail:empty,
-.dialog__meta:empty {
+.dialog__detail:empty {
   display: none;
-}
-
-.dialog__meta {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  font-size: 0.74rem;
-  color: var(--muted-2);
 }
 
 .toast {
@@ -1502,7 +1317,6 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
   text-align: center;
 }
 
-
 .group.has-active .group__mark {
   box-shadow: 0 0 16px -7px var(--cat);
 }
@@ -1513,10 +1327,6 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
   .layout {
     grid-template-columns: minmax(0, 1fr) 340px;
     gap: 20px;
-  }
-
-  .gauge__ring {
-    --size: 170px;
   }
 }
 
@@ -1531,31 +1341,6 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
 
   .results {
     position: static;
-  }
-
-  .gauge {
-    flex-direction: row;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .gauge__ring {
-    --size: 156px;
-    flex: none;
-  }
-
-  .gauge__meta {
-    flex: 1;
-    flex-direction: column;
-  }
-
-  .gauge__stat {
-    text-align: left;
-    padding: 8px 12px;
-  }
-
-  .ehp {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .toolbar {
@@ -1585,10 +1370,6 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
 
   .cards {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ehp {
-    grid-template-columns: 1fr 1fr;
   }
 
   .results__actions .btn {
@@ -1623,35 +1404,6 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
 
   .results {
     padding: 16px;
-  }
-
-  .gauge {
-    flex-direction: row;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .gauge__ring {
-    --size: 128px;
-    flex: none;
-  }
-
-  .gauge__value {
-    font-size: 1.9rem;
-  }
-
-  .gauge__label {
-    font-size: 0.58rem;
-  }
-
-  .gauge__meta {
-    flex: 1;
-    flex-direction: column;
-  }
-
-  .gauge__stat {
-    text-align: left;
-    padding: 6px 10px;
   }
 
   .card__main {
@@ -1867,6 +1619,11 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
 
 .target-card__label + .hint {
   margin-top: 1px;
+}
+
+/* Target notes are full sentences, so they get a wider tooltip than a source hint. */
+.target-card .hint::after {
+  width: min(280px, 78vw);
 }
 
 .target-card__value {
