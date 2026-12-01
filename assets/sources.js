@@ -224,6 +224,14 @@ export const PIC = {
   Kinetic: icon('DestinyDamageTypeDefinition_3385a924fd3ccb92c343ade19f19a370.png'),
   'Shielded Foes': icon('7b4f308471f112ce53952df4185cc2e0.png'),
   'Will of Light (Kinetic)': icon('0d5c02d776fdc58cf1ae359b8457b9d2.png'),
+  'Stable Resonance': icon('f49ca4f83e2c2f9bc8b8fb331ccf58d7.png'),
+  'High Noon': icon('14b1ff03aa7eab854f220fdd32adf0ec.png'),
+  'Down the Line': icon('f0a2eb584d440e878d7fe9e9c7884e3b.png'),
+  'Field Expertise': icon('5311ea5b6731e151e9778deac078710c.png'),
+  'Primary Honing': icon('c3cc01210cee6c18152563202b5ac57d.png'),
+  'Augmented Armaments': icon('c69c2f408beb711a0529712a53abe120.png'),
+  Wrecker: icon('bd2c44c6cb6a7f2a168a90be278aa8c4.png'),
+  'Blade Focus': icon('a19540f5e54c76044c91fbac06f697ed.png'),
 };
 
 const pic = (name) => PIC[name];
@@ -299,6 +307,7 @@ const C = {
   surge: '#5FA8E8',
   amp: '#4FC1B0',
   exotic: '#E8C15A',
+  set: '#DD7E6B',
   activity: '#6FAE6F',
   shield: '#8FB8E8',
   construct: '#C98A5A',
@@ -358,6 +367,22 @@ const shieldType = (state) => SHIELD_TYPES[Number(state.__shield) || 0] ?? SHIEL
 export const radiantBonusFor = (target) => (target === 'champion' ? 0.30 : 0.20);
 
 const radiantBonus = (_state, _count, target) => radiantBonusFor(target);
+
+/**
+ * Primary Honing adds a slice of Primary ammo damage per Weapons Stat point:
+ * 0.03% per point up to 100, then the compendium's 120 / 140 / 160 / 180 / 200
+ * steps (4.75 / 6.6 / 8.35 / 10.2 / 12%).
+ */
+const PRIMARY_HONING = [[0, 0], [100, 0.03], [120, 0.0475], [140, 0.066], [160, 0.0835], [180, 0.102], [200, 0.12]];
+
+const primaryHoning = (stat) => {
+  const value = Math.max(0, Math.min(200, stat));
+  for (let i = 1; i < PRIMARY_HONING.length; i += 1) {
+    const [at, bonus] = PRIMARY_HONING[i];
+    if (value <= at) return lerp(PRIMARY_HONING[i - 1][1], bonus, value, PRIMARY_HONING[i - 1][0], at);
+  }
+  return PRIMARY_HONING[PRIMARY_HONING.length - 1][1];
+};
 
 /* Sources */
 
@@ -1776,6 +1801,142 @@ export const SOURCES = [
     kind: 'toggle',
     targets: ['major', 'champion'],
     bonus: pick(0.20),
+  },
+
+  /* Armor sets */
+  {
+    id: 'primary-honing',
+    code: 'ph',
+    cat: 'amplification',
+    sub: "Armor Sets",
+    armorSet: 'iron-battalion',
+    setPieces: 2,
+    name: 'Iron Battalion 2 pcs',
+    note: 'Primary ammo vs non-boss · Weapons Stat',
+    info: 'Primary ammo weapons deal increased damage to non-boss combatants based on your Weapons Stat: 0.6% at 20, 3% at 100, 4.75% at 120, 6.6% at 140, 8.35% at 160, 10.2% at 180 and 12% at 200.',
+    detail: 'Reads the Weapons Stat card. Primary ammo weapons only, and only against non-boss combatants. The same bonus also grants 0.9× handling and reload durations for Primary weapons. Iron Banner set.',
+    icon: pic('Primary Honing'),
+    color: C.set,
+    kind: 'toggle',
+    targets: NO_BOSS,
+    bonus: (state) => primaryHoning(Number(state['weapons-stat']) || 0),
+  },
+  {
+    id: 'down-the-line',
+    code: 'dtl',
+    cat: 'amplification',
+    sub: "Armor Sets",
+    armorSet: 'pantheos-resplendent',
+    setPieces: 4,
+    name: 'Pantheos Resplendent 4 pcs',
+    note: 'Miniboss+ hits · 15% vs Minors and Majors',
+    info: 'Sustained damage on Minibosses, Champions and Bosses raises your weapon damage against Rank-and-File and Elite combatants by 15%. Killing either kind consumes a stack.',
+    detail: 'Gains a stack per second up to 10, but the damage bonus is the same at any stack count, so the card is a toggle. Bosses, Champions/Minibosses, shields and constructs do not take the bonus. Pantheon raid set.',
+    icon: pic('Down the Line'),
+    color: C.set,
+    kind: 'toggle',
+    targets: ['minor', 'major'],
+    bonus: pick(0.15),
+  },
+  {
+    id: 'stable-resonance',
+    code: 'sr',
+    cat: 'amplification',
+    sub: "Armor Sets",
+    armorSet: 'promised',
+    setPieces: 2,
+    name: 'Promised 2 pcs',
+    note: 'Elite+ kill · 7% weapon damage (12.5 s)',
+    info: 'Defeating a powerful combatant grants Stable Resonance: 7% increased weapon damage for 12.5 seconds.',
+    detail: 'The buff also grants Resist x2 (25% damage resist), which this calculator does not model. The damage bonus applies to every target. Salvation\'s Edge raid set.',
+    icon: pic('Stable Resonance'),
+    color: C.set,
+    kind: 'toggle',
+    bonus: pick(0.07),
+  },
+  {
+    id: 'blade-focus',
+    code: 'bf',
+    cat: 'amplification',
+    sub: "Armor Sets",
+    armorSet: 'sage-protector',
+    setPieces: 4,
+    name: 'Sage Protector 4 pcs',
+    note: 'Sword hits after guarding · 10% Sword damage',
+    info: 'Guarding with a Sword for 1.25 seconds readies Blade Focus. The next Sword hit consumes it to grant 10% increased Sword damage and 120% increased lunge distance for 7 seconds.',
+    detail: 'Swords only. Removed when you guard again or stow the sword. Equilibrium dungeon set.',
+    icon: pic('Blade Focus'),
+    color: C.set,
+    kind: 'toggle',
+    bonus: pick(0.10),
+  },
+  {
+    id: 'augmented-armaments',
+    code: 'aam',
+    cat: 'amplification',
+    sub: "Armor Sets",
+    armorSet: 'spacewalk',
+    setPieces: 2,
+    name: 'Spacewalk 2 pcs',
+    note: 'Primary ammo vs Disoriented combatants',
+    info: 'Primary ammo weapons deal 15% increased damage to Disoriented combatants.',
+    detail: 'Disorient must come from another effect; Arc Blind does not count. A Disorient lasts about 2.7 seconds outside the animation. Spacewalk, the Vesper\'s Host dungeon set.',
+    icon: pic('Augmented Armaments'),
+    color: C.set,
+    kind: 'toggle',
+    bonus: pick(0.15),
+  },
+  {
+    id: 'wrecker',
+    code: 'wr',
+    cat: 'amplification',
+    sub: "Armor Sets",
+    armorSet: 'techsec',
+    setPieces: 2,
+    name: 'Techsec 2 pcs',
+    note: 'Kinetic vs shields and constructs',
+    info: 'Kinetic damage deals 200% more to combatant shields and overshields, and 15% more to constructs.',
+    detail: 'Kinetic damage only, including unpowered and Glaive melee. Health bars take no bonus. Techsec, a Lost Sectors set.',
+    icon: pic('Wrecker'),
+    color: C.set,
+    kind: 'toggle',
+    targets: ['shield', 'construct'],
+    bonus: (_state, _count, target) => (target === 'shield' ? 2 : 0.15),
+  },
+  {
+    id: 'high-noon',
+    code: 'hn',
+    cat: 'amplification',
+    sub: "Armor Sets",
+    armorSet: 'tm-custom',
+    setPieces: 4,
+    name: 'TM Custom 4 pcs',
+    note: 'Readying a weapon · weakspot damage (4 s)',
+    info: 'Readying a weapon grants 7% increased weakspot damage against combatants for 4 seconds. Tex Balanced Stock weapons and Tex Mechanica exotics receive 15% instead.',
+    detail: 'Precision hits only, and it does not work on a Divinity bubble. Tex Mechanica: Dead Man\'s Tale, Huckleberry, The Last Word, Tarrabah, Chaperone and Prospector. Spire of the Watcher dungeon set.',
+    icon: pic('High Noon'),
+    color: C.set,
+    kind: 'toggle',
+    mode: { key: 'weapon', options: ['standard', 'tex'], labels: ['Standard (+7%)', 'Tex Balanced Stock (+15%)'], initial: 0 },
+    bonus: (state) => (modeIs(state, 'high-noon', 1) ? 0.15 : 0.07),
+  },
+  {
+    id: 'field-expertise',
+    code: 'fe',
+    cat: 'amplification',
+    sub: "Armor Sets",
+    armorSet: 'wildwood',
+    setPieces: 4,
+    name: 'Wildwood 4 pcs',
+    note: 'Precision-kill stacks · non-boss damage',
+    info: 'Precision final blows grant a stack of Field Expertise for 15 seconds, up to 5: 3.5% / 7% / 8% / 9% / 10% increased damage against non-boss combatants.',
+    detail: 'A non-precision weapon kill removes every stack. Also grants +30 reload speed and +5 aim assist. EDZ destination set.',
+    icon: pic('Field Expertise'),
+    color: C.set,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1', 'x2', 'x3', 'x4', 'x5'], initial: 1, label: 'stacks' },
+    targets: NO_BOSS,
+    bonus: stackPick([0.035, 0.07, 0.08, 0.09, 0.10]),
   },
   {
     id: 'remote-shield',
@@ -3809,6 +3970,44 @@ export const isCounted = (source, state) => (
   source.kind === 'stat' ? Number(state[stateKey(source)]) > 0 : isActive(source, state)
 );
 
+/**
+ * Five armor slots hold one exotic and four set pieces, so a build fits one
+ * 4-piece bonus (which brings its own 2-piece bonus) or two 2-piece bonuses:
+ * always two set bonuses and never a third. Rows of the same set describe one
+ * set of armor, so a set always costs its highest active tier rather than the
+ * sum.
+ */
+export const SET_PIECES = 5;
+
+export const isArmorSet = (source) => Boolean(source.armorSet);
+
+/** Pieces each armor set currently holds, keyed by set. */
+const piecesBySet = (state) => {
+  const held = new Map();
+  for (const source of SOURCES) {
+    if (!isArmorSet(source) || !isActive(source, state)) continue;
+    held.set(source.armorSet, Math.max(held.get(source.armorSet) ?? 0, source.setPieces));
+  }
+  return held;
+};
+
+/**
+ * Set bonuses equipped: a 4-piece bonus comes with its 2-piece bonus, so one
+ * 4-piece set is two bonuses and two 2-piece sets are two as well. Never more.
+ */
+export const setBonusesEquipped = (state) => [...piecesBySet(state).values()]
+  .reduce((total, pieces) => total + (pieces === 4 ? 2 : 1), 0);
+
+const totalPieces = (held) => [...held.values()].reduce((total, pieces) => total + pieces, 0);
+
+const roomIn = (held, source) => {
+  const own = held.get(source.armorSet) ?? 0;
+  return Math.max(0, SET_PIECES - (totalPieces(held) - own));
+};
+
+/** Pieces this set bonus may use, keeping the pieces its own set already holds. */
+export const setRoom = (state, source) => (isArmorSet(source) ? roomIn(piecesBySet(state), source) : 0);
+
 /** Sources suppressed by another active source (Divinity and strong Weakens override Particle Reconstruction). */
 export const isBlocked = (source, state) => {
   if (source.id === 'particle-reconstruction') return particleBlocked(state);
@@ -3932,6 +4131,20 @@ export const sanitizeState = (raw) => {
 
   // The shield selector is the single source of truth for the shield element.
   state['shield-damage-type'] = state.__shield > 0;
+
+  // Five armor pieces fit one 4-piece bonus or two different 2-piece bonuses, so
+  // drop whatever an older link crammed in, keeping the larger bonus.
+  const held = new Map();
+  const setSources = SOURCES.filter(isArmorSet).sort((a, b) => b.setPieces - a.setPieces);
+  for (const source of setSources) {
+    if (!isActive(source, state)) continue;
+    if (roomIn(held, source) < source.setPieces) {
+      state[stateKey(source)] = source.kind === 'stacks' ? 0 : false;
+      continue;
+    }
+    held.set(source.armorSet, Math.max(held.get(source.armorSet) ?? 0, source.setPieces));
+  }
+
   return state;
 };
 

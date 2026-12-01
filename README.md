@@ -11,10 +11,11 @@ A lightweight Destiny 2 PvE weapon damage increase calculator with accurate stac
 - **Damage sources:** Global Debuffs, Empowering Buffs, Weapon Surges, Amplification Modifiers, Exotics Intrinsics, Weapon Perks and World & Activity, grouped by source type.
 - **Six targets:** Bosses, Minors, Majors, Champions & Minibosses, Constructs and Combatant Shields. Click any target card to promote it.
 - **Target-aware sources:** Weapons Stat, Kinetic Intrinsic, Vorpal Weapon, Redirection, Deconstruct and Häkke Breach Armaments follow the target rank, construct type and shield element.
+- **Armor sets:** the damage bonuses of Promised, TM Custom, Iron Battalion, Spacewalk, Wildwood, Pantheos Resplendent, Sage Protector and Techsec, with two set bonuses per build at most.
 - **Granted buffs:** Weaken, Weapon Surge, Radiant and Blessing of the Sky can be selected by hand or granted by an active source, including Well of Radiance's Champion override and Lumina's/Boots of the Assembler's Blessing.
 - **Stacking:** Apply the guide's highest-only groups and separate surge buckets. Melee bonuses add with each other, everything else multiplies.
 - **Customization:** Adjust stack counts, surge tiers, shield element, construct type and base or enhanced values within set limits.
-- **Navigation:** Find sources using search, category chips, the Active filter and a class filter.
+- **Navigation:** Find sources using search, category chips, the Active filter and a class filter. Each category tab keeps its own search text, which is cleared while another tab is open.
 - **Accessibility:** Choose distinct source colours, dark or light themes, keyboard-friendly controls and a responsive layout.
 - **Save and share builds:** Keep builds saved automatically and share them through links.
 
@@ -69,6 +70,11 @@ Open the URL that `serve` prints. Any static file server works.
 - **Deconstruct:** 40 % against constructs and vehicles only.
 - **Shield damage type:** against combatant shields, non-matching elemental
   damage is +100 % over Kinetic and matching elemental damage is +200 %.
+- **Armor sets:** five armor slots hold one exotic and four set pieces, so a build fits
+  either a 4-piece bonus (which brings its own 2-piece bonus) or two 2-piece bonuses: two
+  set bonuses either way, and the calculator locks anything past that. Set bonuses multiply
+  like any other source and do not share a highest-only group. Primary Honing reads the
+  Weapons Stat card, and Wrecker only counts Kinetic damage.
 - **Enhanced values** are the compendium's `↑` values. Switch to Base to compare.
 
 The infographic's Example 1 is the end-to-end test: Explosive Light (RL 25 %) ×

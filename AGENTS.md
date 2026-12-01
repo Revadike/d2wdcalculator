@@ -32,7 +32,7 @@ There is no framework, bundler, package dependency or runtime build step:
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke: "213 sources | boss 0"
+# Whole-model smoke: "221 sources | boss 0"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | boss',r.perTarget.boss.increase)})"
 
 # Infographic Example 1: 3.27833984375 (+327.8%, ×4.28)
@@ -59,8 +59,11 @@ node -e "import('./assets/sources.js').then(m=>{const a={...m.defaults(),'ember-
 # Share-codec round trip (prints the token and the restored boss total)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),__enhanced:false,__shield:2,__construct:2,'weapons-stat':150,'vorpal-weapon':true};s[m.modeKey(m.SOURCE_BY_ID['vorpal-weapon'])]=1;const t=m.encodeShare(s);const b=m.decodeShare(t);console.log(t,b['vorpal-weapon'],b.__shield,b.__construct,m.compute(b).perTarget.boss.increase.toFixed(3))})"
 
-# Source well-formedness: "ok 213" (id, code, colour, icon|glyph, category, kind)
+# Source well-formedness: "ok 221" (id, code, colour, icon|glyph, category, kind)
 node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(s.id&&s.code&&s.name&&m.CATEGORY_BY_ID[s.cat]&&['toggle','stacks','stat'].includes(s.kind)&&(s.icon||s.glyph)));console.log(bad.length?'BAD '+bad.map(s=>s.id):'ok '+m.SOURCES.length)})"
+
+# Armor pieces: "false true 0.33 2" (Promised trimmed, Wildwood kept, its minor total with Iron Battalion, Wrecker on shields)
+node -e "import('./assets/sources.js').then(m=>{const s=m.sanitizeState({...m.defaults(),'field-expertise':1,'stable-resonance':true});const h={...s,'weapons-stat':200,'primary-honing':true};console.log(Boolean(s['stable-resonance']),Boolean(s['field-expertise']),m.compute(h).perTarget.minor.increase.toFixed(2),m.valueAt(m.SOURCE_BY_ID.wrecker,{...m.defaults(),wrecker:true},0,'shield'))})"
 ```
 
 `assets/app.js` only runs in a browser. The checks that catch real regressions:
@@ -78,7 +81,8 @@ node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(
    Shield damage type card shows `+200%` with `Combatant Shields only`.
 6. Reproduce Example 1 in the UI: hero `+327.8%`, multiplier `×4.28`.
 7. Search `vorpal` shows one card; category chips filter; Active keeps a toggled-off card
-   pinned until the chip is reset.
+   pinned until the chip is reset. Search is owned by the active tab: switching chips
+   clears the box, and switching back restores that tab's own query.
 8. Copy link, reload: enhanced/base, shield element, construct type, stacks and modes all
    survive. Reset returns to All, Boss and `0%`.
 9. Toggle the theme and reload: the theme survives and the favicon swaps. Check both
@@ -92,6 +96,13 @@ node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(
     the Blessing card turns active with `Granted by Lumina`, and the hero shows `+35%`.
     Adding Boots of the Assembler keeps `+35%` (one Empowering slot). Clicking the Blessing
     card while it is granted toasts `Blessing of the Sky is granted by an active source`.
+12. Enable Wildwood 4 pcs: it is two set bonuses (its own 2-piece and 4-piece bonus), so
+    every other set card dims and reads `2 set bonuses equipped`, and clicking one toasts
+    `Two set bonuses are already equipped`. With it off, Promised 2 pcs and Techsec 2 pcs
+    both fit and a third set reads `2 set bonuses equipped` too. One 2-piece alone leaves
+    three pieces, so a 4-piece card reads `A 4-piece bonus needs 4 pieces` and toasts
+    `A 4-piece set bonus needs 4 armor pieces`. Set Weapons Stat to 200 and enable Iron
+    Battalion: Minors show `+28.8%` and Bosses `+15%`.
 
 Deployment: GitHub Pages publishes `master` verbatim from the repository root (legacy
 build, `.nojekyll`). There is no CI, so a push is a release.
@@ -148,13 +159,14 @@ Each `SOURCES` entry is a plain object:
   Buffs Guide categories, in guide order: Global Debuffs, Empowering Buffs, Weapon Surges,
   Amplification Modifiers, Exotics Intrinsics, Weapon Perks, World & Activity. Origin traits
   live in Weapon Perks; artifact and raid/location mods sit in the guide category that owns
-  their mechanic.
+  their mechanic. Armor set bonuses sit in Amplification Modifiers: they modify weapon
+  damage directly and stack with everything, which is the guide's row for that.
 - `sub` — the source type a card belongs to. The sub-sections are source categories, never
   damage tiers, and always appear in this order: `Effects` (the generic slot and misc cards,
-  first), `Abilities`, `Exotic Armor`, `Exotic Weapons`, `Weapon Perks`, `Origin Traits`,
-  `Artifact Perks`, `Raid & Location Mods`, `Activity Modifiers`, `Boons`. Only the groups a
-  category needs are rendered; a category with a single sub-section shows no heading.
-  Sort alphabetically by `name` inside a sub-section.
+  first), `Abilities`, `Exotic Armor`, `Armor Sets`, `Exotic Weapons`, `Weapon Perks`,
+  `Origin Traits`, `Artifact Perks`, `Raid & Location Mods`, `Activity Modifiers`, `Boons`.
+  Only the groups a category needs are rendered; a category with a single sub-section shows
+  no heading. Sort alphabetically by `name` inside a sub-section.
 - `name`, `note` (card subtitle), `info` (dialog body, PvE-only), `detail` (extra nuance).
 - `icon` (Bungie CDN URL via `pic()`) or `glyph` (must exist in `GLYPHS` in `app.js`;
   falls back to the weapon glyph), `color` from palette `C`. Set `mono: true` when the
@@ -204,6 +216,11 @@ Each `SOURCES` entry is a plain object:
   by `compute()` and the card is never dimmed as "zero".
 - `bossScale` — final multiplier applied to this source on Bosses (Lucky Pants and
   Peacekeepers use `0.67`).
+- `armorSet` (set id) and `setPieces` (`2` or `4`) — an armor set bonus. Five armor slots
+  hold one exotic and four set pieces, so a build fits one 4-piece bonus (which brings its
+  own 2-piece bonus) or two 2-piece bonuses. The Results panel locks a bonus that no longer
+  fits and counts the equipped ones (`setRoom`, `setBonusesEquipped`, `SET_PIECES`,
+  `isArmorSet`).
 - `bonus(state, count, target, enhanced)` → fraction (`0.25`, not `25`). `count` is the
   source's stack/stat value; read another control's mode with `modeAt(state, id)` or
   `modeIs(state, id, index)`.
@@ -258,6 +275,17 @@ strings and the README restate them.
   Stasis Crystal 45%; constructs only; follows the Construct type selector.
 - **Shield damage type**: Kinetic ×1, non-matching element +100%, matching element +200%;
   shields only.
+- **Armor sets**: five armor slots hold one exotic and four set pieces, so a build fits one
+  4-piece bonus (which brings its own 2-piece bonus) or two 2-piece bonuses: `setBonusesEquipped`
+  reports 2 in both cases and a lone 2-piece reports 1. Set bonuses are plain multiplicative
+  sources with no `group`. Values: Stable Resonance (Promised 2 pcs)
+  7%; High Noon (TM Custom 4 pcs) 7% weakspot, 15% with Tex Balanced Stock; Down the Line
+  (Pantheos Resplendent 4 pcs) 15% on Minors and Majors; Field Expertise (Wildwood 4 pcs)
+  3.5/7/8/9/10% at x1–x5 on non-boss combatants; Primary Honing (Iron Battalion 2 pcs)
+  0.03% per Weapons Stat point up to 100, then 4.75/6.6/8.35/10.2/12% at 120–200;
+  Augmented Armaments (Spacewalk 2 pcs) 15% with Primary ammo vs Disoriented combatants;
+  Wrecker (Techsec 2 pcs) 200% Kinetic vs shields and 15% vs constructs; Blade Focus
+  (Sage Protector 4 pcs) 10% for Swords.
 - `bossScale` is applied to the source's factor after the bonus: `(1 + bonus) × scale`.
 - Enhanced values are the compendium's `↑` values; base values are the unmarked numbers.
   The toggle is global.
@@ -272,7 +300,8 @@ strings and the README restate them.
   default `0`), `__construct` (index into `CONSTRUCTS`, default `0`).
 - `defaults()` builds it; `sanitizeState()` clamps anything loaded from storage or a link.
   `sanitizeState` forces `shield-damage-type` on exactly when `__shield > 0`, so the
-  results selector is the single source of truth.
+  results selector is the single source of truth. It also drops armor set bonuses that no
+  longer fit the five pieces, keeping the larger tier first.
 - `app.js` keeps a separate `memory` of the last stack count per card, so toggling a card
   off and on restores the previous selection, and an inactive card still displays the value
   it would contribute.
@@ -289,6 +318,9 @@ strings and the README restate them.
   their manual toggle only, so a grant keeps travelling through its provider.
 - The shield element selector activates `shield-damage-type` when non-Kinetic and clears it
   back to Kinetic when the source is toggled off.
+- `filter.q` is view state that belongs to the active category chip; `tabQueries` keeps one
+  query per chip so `switchTab()` clears the search box on a tab change and restores the
+  query when returning. Neither is saved or shared; Reset empties both.
 
 ## Conventions
 
@@ -322,6 +354,11 @@ strings and the README restate them.
   `Bosses take 33% less` explains it.
 - `docs/stacking.md` and `docs/glossary.md` are large; search them, do not read them
   wholesale. `docs/` is never loaded by the site.
+- Armor sets live in Amplification Modifiers and carry no `group`: they are plain
+  multiplicative sources. Do not fold the 4-piece bonus into its 2-piece row or skip
+  `setPieces`; the five-piece budget is the whole point of the mechanic. Only outgoing
+  weapon-damage rows belong here (Resonance Redirection, Balestra's Exhaust and every
+  resistance bonus stay out).
 - `Weapons Stat` gives 0 to Champions/Minibosses, shields and constructs. Do not restore
   the old boss-formula approximation; the DDC applies points 101–200 to Bosses only.
 - The generic `weaken` card, `divinity` and `particle-reconstruction` are in the `global`

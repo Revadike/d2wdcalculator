@@ -40,6 +40,9 @@ import {
   modeKey,
   modeIndex,
   modeLabel,
+  isArmorSet,
+  setRoom,
+  setBonusesEquipped,
 } from './sources.js';
 
 const STORAGE_KEY = 'd2wd:state:v1';
@@ -145,6 +148,8 @@ const loaded = loadState();
 let state = loaded.state;
 let memory = {};
 const filter = { q: '', cat: loaded.shared ? 'active' : 'all', classId: '' };
+/** Search text per filter tab, so switching tabs clears the box and restores its own query. */
+let tabQueries = Object.create(null);
 const haystacks = {};
 let selectedTarget = 'boss';
 /* This card spans the full results grid width (CSS: .target-card[data-target='champion']). */
@@ -212,9 +217,21 @@ const displayCount = (source) => {
 const weakenFloor = () => highestWeakenProvider(state)?.tier ?? 0;
 const surgeFloor = () => highestSurgeProvider(state)?.tier ?? 0;
 
+/** A set bonus that cannot be equipped because the pieces are already spent. */
+const setLocked = (source) => isArmorSet(source)
+  && !isActive(source, state)
+  && setRoom(state, source) < source.setPieces;
+
+const setLockText = () => (
+  setBonusesEquipped(state) >= 2
+    ? 'Two set bonuses are already equipped'
+    : 'A 4-piece set bonus needs 4 armor pieces'
+);
+
 const optionDisabled = (source, option) => (
   (source.id === 'weaken' && option < weakenFloor())
   || (source.id === 'weapon-surge' && option < surgeFloor())
+  || (isArmorSet(source) && setLocked(source))
 );
 
 const stackLabel = (source) => {
@@ -491,6 +508,11 @@ const build = () => {
 const VEHICLES_ONLY = new Set(['kinetic-intrinsic', 'vorpal-weapon', 'redirection']);
 
 const interactionChip = (source) => {
+  if (setLocked(source)) {
+    return setBonusesEquipped(state) >= 2
+      ? '<strong>2 set bonuses</strong> equipped'
+      : 'A 4-piece bonus needs <strong>4 pieces</strong>';
+  }
   if (!isActive(source, state)) return '';
   const blocked = blockerOf(source, state);
   if (blocked) return `Overridden by <strong>${esc(blocked.name)}</strong>`;
@@ -582,6 +604,7 @@ const interactionChip = (source) => {
   if (VEHICLES_ONLY.has(source.id) && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
   if (source.group === 'melee') return 'Melee bonuses add together';
   if (source.id === 'torch' && !isActive(SOURCE_BY_ID.radiant, state)) return 'Requires Radiant';
+  if (source.id === 'primary-honing' && !(Number(state['weapons-stat']) > 0)) return 'Needs <strong>Weapons Stat</strong>';
   if (source.id === 'weapons-stat') {
     if (target.id === 'boss') return 'Stat 101–200 only';
     if (target.id === 'minor' || target.id === 'major') return 'Stat 0–100 only';
@@ -602,6 +625,7 @@ const updateCard = (source) => {
   const isProvider = Boolean(granted) && granted !== source.id;
 
   ref.el.classList.toggle('is-active', active);
+  ref.el.classList.toggle('is-locked', setLocked(source));
   ref.el.classList.toggle('is-zero', !source.penalty && !weakenGrant && !surge && !isProvider && source.id !== 'expanding-abyss' && value <= 0);
   if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
@@ -633,9 +657,11 @@ const updateCard = (source) => {
     button.setAttribute('aria-pressed', option === count ? 'true' : 'false');
     button.disabled = optionDisabled(source, option);
     if (button.disabled) {
-      button.title = source.id === 'weapon-surge'
-        ? `An active source grants Weapon Surge x${surgeFloor()}`
-        : `An active source grants Weaken ${weakenFloor()}%`;
+      button.title = isArmorSet(source)
+        ? setLockText()
+        : source.id === 'weapon-surge'
+          ? `An active source grants Weapon Surge x${surgeFloor()}`
+          : `An active source grants Weaken ${weakenFloor()}%`;
     } else button.removeAttribute('title');
   });
 
@@ -805,6 +831,18 @@ const applyFilter = (expandGroups = false) => {
   paintChipCounts();
 };
 
+/** Remember the current tab's query, then show the query owned by the tab being opened. */
+const switchTab = (cat) => {
+  tabQueries[filter.cat] = filter.q;
+  filter.cat = cat;
+  filter.q = tabQueries[cat] ?? '';
+  const search = document.getElementById('search');
+  if (search) search.value = filter.q;
+  pinned.clear();
+  paintChips();
+  applyFilter(true);
+};
+
 /* Interactions */
 
 const toast = (message) => {
@@ -822,6 +860,11 @@ const toggleSource = (source) => {
     || (grantCard(source) === source.id && grantProvider(state, source.id));
   if (grantedBy) {
     toast(`${source.name} is granted by an active source`);
+    return;
+  }
+  if (setLocked(source)) {
+    toast(setLockText());
+    updateAll();
     return;
   }
   if (isActive(source, state)) {
@@ -997,6 +1040,7 @@ const reset = () => {
   filter.cat = 'all';
   filter.q = '';
   filter.classId = '';
+  tabQueries = Object.create(null);
   const search = document.getElementById('search');
   if (search) search.value = '';
   try {
@@ -1120,15 +1164,13 @@ const bind = () => {
   document.getElementById('chips').addEventListener('click', (event) => {
     const chip = event.target.closest('.chip-filter');
     if (!chip) return;
-    filter.cat = chip.getAttribute('data-cat');
-    pinned.clear();
-    paintChips();
-    applyFilter(true);
+    switchTab(chip.getAttribute('data-cat'));
   });
 
   const search = document.getElementById('search');
   search.addEventListener('input', () => {
     filter.q = search.value;
+    tabQueries[filter.cat] = filter.q;
     applyFilter();
   });
 
@@ -1182,6 +1224,7 @@ const bind = () => {
     if (event.key === 'Escape' && document.activeElement === search && search.value) {
       search.value = '';
       filter.q = '';
+      tabQueries[filter.cat] = '';
       applyFilter();
       search.blur();
     }
