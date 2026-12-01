@@ -119,6 +119,9 @@ export const PIC = {
   'Sect of Force': icon('b8a55863e8d952535d306476df20cf3c.jpg'),
   'Argent Ordnance': icon('7148f81e1d12751937f731bc97f37d53.png'),
   'Lucky Pants': icon('fa501bf3740c6b0cdc91f2cafd0547a3.jpg'),
+  'Knucklehead Radar': icon('a62c52b937c81cea80d6e67689748606.jpg'),
+  "Fortune's Favor": icon('aef3f0c6823ea0564d94ff81b40552f0.jpg'),
+  Oathkeeper: icon('5a3826001ee01b3a28ac26a4ec34eeb5.jpg'),
   Peacekeepers: icon('98491ae0d08dc78211ff10f34e42c923.jpg'),
   "Mechaneer's Tricksleeves": icon('cec0919e3c95d134d82f701f2f6b87dd.jpg'),
   "Skyburner's Oath": icon('fc7d4da29a642c1117897e6a4b8db543.jpg'),
@@ -1756,6 +1759,23 @@ export const SOURCES = [
     bonus: (_state, count) => 0.015 * Math.max(0, Math.min(10, Math.round(count))),
   },
   {
+    id: 'knucklehead-radar',
+    code: 'khr',
+    cat: 'amplification',
+    sub: "Exotic Armor",
+    classes: ['hunter'],
+    name: 'Knucklehead Radar',
+    note: 'Marked low-health targets',
+    info: 'Damaging a combatant marks it for 3 seconds. While a marked target is below 30% health, you deal 1% more damage for each point of health below 30%, up to 30%.',
+    detail: "Select the target's remaining health: at 10% health the bonus is +20%. Shields do not count as health, so the bonus never applies to Combatant Shields.",
+    icon: pic('Knucklehead Radar'),
+    color: C.exotic,
+    kind: 'stacks',
+    stacks: { options: [20, 10, 5, 1], labels: ['20%', '10%', '5%', '1%'], initial: 10, label: 'target HP' },
+    targets: ['boss', 'minor', 'major', 'champion', 'construct'],
+    bonus: (_state, count) => 0.01 * Math.max(0, 30 - Math.min(30, Number(count) || 0)),
+  },
+  {
     id: 'mask-of-bakris',
     code: 'mob',
     cat: 'amplification',
@@ -1772,6 +1792,21 @@ export const SOURCES = [
     bonus: stackPick([0.10, 0.21, 0.33]),
   },
   {
+    id: 'mask-of-bakris-stasis',
+    code: 'mbs',
+    cat: 'amplification',
+    sub: "Exotic Armor",
+    classes: ['hunter'],
+    name: 'Mask of Bakris (Stasis Debuff)',
+    note: 'Slowed or frozen targets',
+    info: 'Light Shift also grants 10% increased weapon damage against Stasis-debuffed combatants, including slowed and frozen targets.',
+    detail: 'Any Stasis slow, freeze or other Stasis debuff counts. Stacks with all other buff sources, including the Light Shift stacks themselves.',
+    icon: pic('Mask of Bakris'),
+    color: C.exotic,
+    kind: 'toggle',
+    bonus: pick(0.10),
+  },
+  {
     id: 'path-of-burning-steps',
     code: 'pbs',
     cat: 'amplification',
@@ -1786,6 +1821,21 @@ export const SOURCES = [
     kind: 'stacks',
     stacks: { options: [1, 2, 3], labels: ['x1', 'x2', 'x3'], initial: 3, label: 'stacks' },
     bonus: stackPick([0.06, 0.092, 0.124]),
+  },
+  {
+    id: 'sanguine-alchemy-mark',
+    code: 'sam',
+    cat: 'amplification',
+    sub: "Exotic Armor",
+    classes: ['warlock'],
+    name: 'Sanguine Alchemy (Mark)',
+    note: 'Rift mark · personal damage',
+    info: 'While in a Rift or Well of Radiance, damaging a combatant marks it for 5 seconds; you deal 10% more damage to marked targets.',
+    detail: 'The mark is personal and stacks with everything, but it does not help teammates. It is separate from the x4 Super-matching Weapon Surge that Sanguine Alchemy also grants.',
+    icon: pic('Sanguine Alchemy'),
+    color: C.exotic,
+    kind: 'toggle',
+    bonus: pick(0.10),
   },
   {
     id: 'sect-of-force',
@@ -2332,6 +2382,22 @@ export const SOURCES = [
 
   /* Exotics Intrinsics */
   {
+    id: 'fortunes-favor',
+    code: 'fav',
+    cat: 'intrinsics',
+    sub: "Exotic Armor",
+    classes: ['hunter'],
+    name: "Fortune's Favor",
+    note: 'Overshield weapon damage',
+    info: 'While any Overshield is active, weapons deal 15% increased damage to combatants, or 20% with Heat-based weapons.',
+    detail: 'Kismet fills a Void Overshield while at full health or after 4.5 seconds without taking damage. The bonus stacks with Empowering buffs.',
+    icon: pic("Fortune's Favor"),
+    color: C.exotic,
+    kind: 'toggle',
+    mode: { key: 'weapon', options: ['standard', 'heat'], labels: ['Other weapons (15%)', 'Heat-based weapons (20%)'], initial: 0 },
+    bonus: (state) => (modeIs(state, 'fortunes-favor', 1) ? 0.20 : 0.15),
+  },
+  {
     id: 'lucky-pants',
     code: 'lp',
     cat: 'intrinsics',
@@ -2362,6 +2428,22 @@ export const SOURCES = [
     color: C.exotic,
     kind: 'toggle',
     bonus: pick(1.00),
+  },
+  {
+    id: 'oathkeeper',
+    code: 'ok',
+    cat: 'intrinsics',
+    sub: "Exotic Armor",
+    classes: ['hunter'],
+    name: 'Oathkeeper',
+    note: 'Bows only · damage ramp',
+    info: 'While a fully drawn Bow shot is held, its damage increases by 37.5% every 0.5 seconds, up to 200%. Applies to Bows only.',
+    detail: "Only the initial impact damage rises: Broadhead, poison, Stasis Crystals and Dragonfly or Explosive Head are unaffected. Leviathan's Breath gains nothing, and holding past 4 seconds drops the bonus.",
+    icon: pic('Oathkeeper'),
+    color: C.exotic,
+    kind: 'stacks',
+    stacks: { options: [0.5, 1, 1.5, 2, 2.5, 3], labels: ['0.5s', '1s', '1.5s', '2s', '2.5s', '3s'], initial: 3, label: 'hold' },
+    bonus: (_state, count) => Math.min(2, 0.75 * Math.max(0, Number(count) || 0)),
   },
   {
     id: 'peacekeepers',
@@ -4299,7 +4381,8 @@ export const decodeShare = (token) => {
   } catch {
     return null;
   }
-  if (!/^[a-z0-9_,\n-]*$/i.test(csv)) return null;
+  // Codes, numbers (including fractional stack values), commas and newlines.
+  if (!/^[a-z0-9_,\n.-]*$/i.test(csv)) return null;
   const state = defaults();
   let matched = 0;
   for (const row of csv.split('\n')) {
