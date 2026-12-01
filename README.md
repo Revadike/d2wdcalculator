@@ -8,22 +8,15 @@ A lightweight Destiny 2 PvE weapon damage increase calculator with accurate stac
 
 ## Features
 
-- **Damage sources:** the seven categories of Court's Stacking Damage Buffs Guide, in guide order: Global Debuffs, Empowering Buffs, Weapon Surges, Amplification Modifiers, Exotics Intrinsics, Weapon Perks and World & Activity.
-- **Source sub-sections:** every category is grouped by source type (`Effects` first, then `Abilities`, `Exotic Armor`, `Exotic Weapons`, `Weapon Perks`, `Origin Traits`, `Artifact Perks`, `Raid & Location Mods`, `Activity Modifiers`, `Boons`), alphabetically within a group. Category chips carry the guide accent; each card keeps its own type accent, so exotics are gold, perks violet, origin traits green and artifact or raid mods teal.
-- **Six targets:** Bosses (default hero), Minors, Majors, Champions & Minibosses, Constructs and Combatant Shields. Each card keeps its description behind a `?` hint.
-- **One-click target switching:** click a smaller target card to promote it to the hero; Boss stays the default.
-- **Enhanced by default:** a single Base / Enhanced switch changes every perk at once; Details lists both base and enhanced values. Source cards stay compact and show option labels without damage values.
-- **Enemy-aware sources:** Weapons Stat, Kinetic Intrinsic, Vorpal Weapon, Redirection, Deconstruct and Häkke Breach Armaments change with the selected rank or construct type.
-- **Shield and construct selects:** the shield element (Kinetic / non-matching / matching) and construct family drive the shield and construct totals.
-- **Stacking rules:** Global Debuffs, Empowering Buffs, Weapon Surges and Activity Surges keep only their strongest source; Armor Surges and Activity Surges multiply separately; Overcharge and Activity Surge never stack.
-- **Weaken:** one card selects the 15 % / 30 % / 35 % tier, or an active source grants it (most Void sources 15 %; Tractor Cannon, Felwinter's Helm, Fafnir and Moebius Tether 30 %; Deadfall Tether 35 %).
-- **Weapon Surges:** one card selects 1–3 armor surge mods; exotic and artifact sources such as Foetracer, Fr0st-EE5, Doom Fang Pauldron, Eternal Warrior, Blight Ranger, Mantle of Battle Harmony, Sanguine Alchemy, Ballidorse Wrathweavers, Precision Equity, That Fresh Bullets Smell and Void Weapon Channeling grant higher tiers, including the x4 25 % tier.
-- **Class filter:** one Hunter / Titan / Warlock filter in the results panel, next to Shield element and Construct type, hides exotic cards for the other classes. Active cards always stay visible.
-- **Activity modifiers:** Full Throttle, Heavyweight, Shot Caller, Air Superiority, Slayer, Carousel of Pain and Focused Fire are modelled as separate multiplicative boons (Focused Fire's splash penalty is noted, not applied). Elemental Overdrive is its own buff, not a Weapon Surge.
-- **Bipod:** the one damage penalty in the model — 25 % less damage, multiplied into the total (×0.75).
-- **Expanding Abyss:** raises Weaken for Void damage (15→25 %, 30→35 %, 35→40 %); it does not affect Divinity.
-- **Divinity:** its Vex Cage is a separate Global Debuff, not Weaken (15 % for all sources, 30 % for Divinity itself), and it overrides Particle Reconstruction.
-- **Search, category chips, Active filter, shareable links, dark/light theme and responsive layout.**
+- **Damage sources:** Global Debuffs, Empowering Buffs, Weapon Surges, Amplification Modifiers, Exotics Intrinsics, Weapon Perks and World & Activity, grouped by source type.
+- **Six targets:** Bosses, Minors, Majors, Champions & Minibosses, Constructs and Combatant Shields; click any target card to promote it.
+- **Enemy-aware sources:** Weapons Stat, Kinetic Intrinsic, Vorpal Weapon, Redirection, Deconstruct and Häkke Breach Armaments follow the target rank, construct type and shield element.
+- **Granted buffs:** Weaken, Weapon Surge and Radiant can be selected by hand or granted by an active source, including Well of Radiance's Champion override.
+- **Stacking:** Apply the guide's highest-only groups and separate surge buckets; melee bonuses add with each other, everything else multiplies.
+- **Customization:** Adjust stack counts, surge tiers, shield element, construct type and base or enhanced values within set limits.
+- **Navigation:** Find sources using search, category chips, the Active filter and a class filter.
+- **Accessibility:** Choose distinct source colours, dark or light themes, keyboard-friendly controls and a responsive layout.
+- **Save and share builds:** Keep builds saved automatically and share them through links.
 
 ## Running locally
 
@@ -45,7 +38,9 @@ Open the URL that `serve` prints. Any static file server works.
   Reconstruction), Empowering Buffs, Weapon Surges and Activity Surges each keep
   the strongest source for the selected target. Weaker cards show
   `Superseded by …`. Particle Reconstruction is overridden by Divinity and by
-  any 30 %+ Weaken; a 15 % Weaken can still be lower than Particle.
+  any 30 %+ Weaken; a 15 % Weaken can still be lower than Particle. Expanding
+  Abyss raises Weaken for Void damage (15→25 %, 30→35 %, 35→40 %) and never
+  affects Divinity.
 - **Separate surge buckets:** Armor/Exotic/Artifact surges share one bucket;
   Activity Surge is separate and stacks with it. Overcharge shares the activity
   bucket with Activity Surge. Armor surge mods stop at x3 (22 %); the x4 25 %
@@ -58,6 +53,8 @@ Open the URL that `serve` prints. Any static file server works.
   everything else.
 - **Melee:** melee bonuses are additive with each other, then multiply with the
   rest.
+- **Penalties:** Bipod is the one damage penalty in the model, a 25 % reduction
+  multiplied into the total (×0.75).
 - **Weapons Stat:** Primary/Special weapons gain 0.15 % per point, Heavy weapons
   0.10 %. Points 0–100 apply to Minors and Majors; points 101–200 apply to
   Bosses only. Champions/Minibosses, shields and constructs receive no Weapons
