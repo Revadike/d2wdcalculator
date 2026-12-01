@@ -1602,13 +1602,12 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
   gap: 8px;
 }
 
-/* Champions & Minibosses is the wide card in the middle row of the five. */
-.target-card[data-target='champion'] {
+/* Combatant Shields is the wide card in the last row and holds the shield damage control. */
+.target-card.target-card--shield {
   grid-column: 1 / -1;
-  grid-row: 2;
 }
 
-/* With an odd number of half-width cards (when Champions is the hero), the last one spans. */
+/* With an odd number of half-width cards (when Combatant Shields is the hero), the last one spans. */
 .target-card.is-last {
   grid-column: 1 / -1;
 }
@@ -1646,6 +1645,24 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
   gap: 2px 8px;
 }
 
+.target-card__main--button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.target-card__controls {
+  min-width: 0;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
 .target-card__label {
   font-size: 0.72rem;
   line-height: 1.25;
@@ -1671,7 +1688,8 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
 }
 
 /* The card is the focusable control, so keyboard users get the tooltip when the card is focused. */
-.target-card:focus-visible .hint::after {
+.target-card:focus-visible .hint::after,
+.target-card__main--button:focus-visible .hint::after {
   opacity: 1;
   transform: translateY(0);
 }
@@ -1699,6 +1717,33 @@ html[data-theme='light'] .dialog__icon img.icon--mono {
   font-size: 0.76rem;
   letter-spacing: normal;
   text-transform: none;
+}
+
+.target-option--inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.seg--shield {
+  --cat: var(--accent);
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+.seg--shield .seg__btn {
+  white-space: nowrap;
+}
+
+.hero__target-option {
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.hero__target-option[hidden] {
+  display: none;
 }
 
 .target-option--wide {

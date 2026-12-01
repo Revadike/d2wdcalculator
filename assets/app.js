@@ -12,7 +12,6 @@ import {
   TARGETS,
   TARGET_BY_ID,
   SHIELD_TYPES,
-  CONSTRUCTS,
   compute,
   defaults,
   sanitizeState,
@@ -152,8 +151,8 @@ const filter = { q: '', cat: loaded.shared ? 'active' : 'all', classId: '' };
 let tabQueries = Object.create(null);
 const haystacks = {};
 let selectedTarget = 'boss';
-/* This card spans the full results grid width (CSS: .target-card[data-target='champion']). */
-const SPANNING_TARGET = 'champion';
+/* This card spans the full results grid width and holds the shield damage control. */
+const SPANNING_TARGET = 'shield';
 let pinned = new Set();
 let lastActive = new Set();
 let toastTimer = 0;
@@ -260,13 +259,19 @@ const MODE_LABELS = {
   trigger: 'Trigger',
   target: 'Target',
   frame: 'Frame',
+  aim: 'Aim',
+  shot: 'Shot',
+  stage: 'Stage',
+  form: 'Form',
+  mag: 'Magazine',
+  power: 'Power',
 };
 
 const modeLabelFor = (source) => (source.mode ? MODE_LABELS[source.mode.key] ?? 'Mode' : '');
 
 const theTarget = () => TARGET_BY_ID[selectedTarget] ?? TARGET_BY_ID.boss;
 
-/** Cards follow the selected target, except single-target cards (shields/constructs). */
+/** Cards follow the selected target, except single-target cards (shields). */
 const cardTargetId = (source) => {
   const target = theTarget();
   if (appliesTo(source, target)) return target.id;
@@ -412,14 +417,28 @@ const chipHTML = (category) => {
   </button>`;
 };
 
-const targetHTML = (target) => `<button class="target-card" type="button" data-target="${target.id}" aria-pressed="false" aria-describedby="target-note-${target.id}" style="--cat-dark:#a78bfa;--cat-light:#6d4de0">
-    <span class="target-card__main">
-      <span class="target-card__label">${esc(target.name)}</span>
+const targetHTML = (target) => {
+  const style = '--cat-dark:#a78bfa;--cat-light:#6d4de0';
+  const content = `<span class="target-card__label">${esc(target.name)}</span>
       <span class="hint" aria-hidden="true" aria-label="${esc(target.note)}">?</span>
-      <strong class="target-card__value" data-target-value="${target.id}">0%</strong>
-    </span>
-    <span class="sr-only" id="target-note-${target.id}">${esc(target.note)}</span>
+      <strong class="target-card__value" data-target-value="${target.id}">0%</strong>`;
+  const note = `<span class="sr-only" id="target-note-${target.id}">${esc(target.note)}</span>`;
+
+  if (target.id === 'shield') {
+    return `<div class="target-card target-card--shield" data-target="${target.id}" style="${style}">
+      <button class="target-card__main target-card__main--button" type="button" data-role="target" aria-pressed="false" aria-describedby="target-note-${target.id}">
+        ${content}
+      </button>
+      <div class="target-card__controls" id="shieldCardControls" data-target-controls></div>
+      ${note}
+    </div>`;
+  }
+
+  return `<button class="target-card" type="button" data-target="${target.id}" aria-pressed="false" aria-describedby="target-note-${target.id}" style="${style}">
+    <span class="target-card__main">${content}</span>
+    ${note}
   </button>`;
+};
 
 /* Build & cache */
 
@@ -468,6 +487,7 @@ const cacheRefs = () => {
   document.querySelectorAll('[data-target]').forEach((el) => {
     targetRefs[el.getAttribute('data-target')] = {
       el,
+      button: el.matches('button') ? el : el.querySelector('[data-role="target"]'),
       value: el.querySelector('[data-target-value]'),
     };
   });
@@ -491,10 +511,8 @@ const build = () => {
   document.getElementById('list').innerHTML = CATEGORIES.map(groupHTML).join('');
   document.getElementById('targets').innerHTML = TARGETS.map(targetHTML).join('');
 
-  const shieldSelect = document.getElementById('shieldType');
-  shieldSelect.innerHTML = SHIELD_TYPES.map((entry, index) => `<option value="${index}">${esc(entry.name)}</option>`).join('');
-  const constructSelect = document.getElementById('constructType');
-  constructSelect.innerHTML = CONSTRUCTS.map((entry, index) => `<option value="${index}">${esc(entry.name)}</option>`).join('');
+  const shieldChips = document.getElementById('shieldType');
+  shieldChips.innerHTML = SHIELD_TYPES.map((entry, index) => `<button type="button" class="seg__btn" data-shield="${index}" aria-pressed="false">${esc(entry.name)}</button>`).join('');
   document.getElementById('classFilter').innerHTML = classFilterHTML();
 
   document.getElementById('resultCount').textContent = `${SOURCES.length} sources`;
@@ -504,9 +522,6 @@ const build = () => {
 
 /* Rendering */
 
-/* Sources that only reach constructs when they are vehicles. */
-const VEHICLES_ONLY = new Set(['kinetic-intrinsic', 'vorpal-weapon', 'redirection']);
-
 const interactionChip = (source) => {
   if (setLocked(source)) {
     return setBonusesEquipped(state) >= 2
@@ -514,11 +529,12 @@ const interactionChip = (source) => {
       : 'A 4-piece bonus needs <strong>4 pieces</strong>';
   }
   if (!isActive(source, state)) return '';
-  const blocked = blockerOf(source, state);
-  if (blocked) return `Overridden by <strong>${esc(blocked.name)}</strong>`;
   const target = theTarget();
   const only = source.targets ?? [];
   if (only.length === 1) return `${esc(TARGET_BY_ID[only[0]].name)} only`;
+  if (!appliesTo(source, target)) return `Does not apply to <strong>${esc(target.name)}</strong>`;
+  const blocked = blockerOf(source, state);
+  if (blocked) return `Overridden by <strong>${esc(blocked.name)}</strong>`;
 
   if (source.weakenGrant) {
     const tier = weakenTier(state);
@@ -599,15 +615,16 @@ const interactionChip = (source) => {
       ? `Superseded by <strong>${esc(leader.source.name)}</strong>`
       : 'Only the strongest in this group counts';
   }
-  if (!appliesTo(source, target)) return `Does not apply to <strong>${esc(target.name)}</strong>`;
   if (source.bossScale && target.id === 'boss') return 'Bosses take <strong>33%</strong> less';
-  if (VEHICLES_ONLY.has(source.id) && target.id === 'construct' && state.__construct !== 0) return 'Vehicles only';
   if (source.group === 'melee') return 'Melee bonuses add together';
   if (source.id === 'torch' && !isActive(SOURCE_BY_ID.radiant, state)) return 'Requires Radiant';
+  if (source.id === 'torch' && target.id === 'construct' && modeIndex(state, source) !== 1) return 'Constructs cannot be debuffed';
+  if (source.id === 'torch' && target.id !== 'construct' && modeIndex(state, source) === 1) return 'Stasis Crystal / Tangle only';
   if (source.id === 'primary-honing' && !(Number(state['weapons-stat']) > 0)) return 'Needs <strong>Weapons Stat</strong>';
+  if (source.id === 'wrecker' && target.id === 'shield' && Number(state.__shield) > 0) return 'Kinetic damage only';
   if (source.id === 'weapons-stat') {
-    if (target.id === 'boss') return 'Stat 101–200 only';
-    if (target.id === 'minor' || target.id === 'major') return 'Stat 0–100 only';
+    if (target.id === 'boss' || target.id === 'champion' || target.id === 'miniboss') return 'Stat 101–200 only';
+    if (target.id === 'minor' || target.id === 'major' || target.id === 'vehicle') return 'Stat 0–100 only';
     return 'No Weapons Stat bonus';
   }
   return '';
@@ -702,11 +719,11 @@ const renderResults = () => {
     const ref = targetRefs[entry.id];
     if (!ref) continue;
     ref.el.hidden = entry.id === selectedTarget;
-    ref.el.setAttribute('aria-pressed', entry.id === selectedTarget ? 'true' : 'false');
+    ref.button.setAttribute('aria-pressed', entry.id === selectedTarget ? 'true' : 'false');
     ref.value.textContent = fmtIncrease(result.perTarget[entry.id].increase);
   }
 
-  // The Champions card always spans the row, so only the remaining cards can leave a gap.
+  // The shield card always spans the row, so only the remaining cards can leave a gap.
   const shown = TARGETS.filter((entry) => entry.id !== selectedTarget);
   const half = shown.filter((entry) => entry.id !== SPANNING_TARGET);
   const last = half[half.length - 1];
@@ -714,11 +731,20 @@ const renderResults = () => {
     targetRefs[entry.id].el.classList.toggle('is-last', half.length % 2 === 1 && entry === last);
   }
 
+  const shieldControl = document.getElementById('shieldControl');
+  const heroOption = document.getElementById('heroTargetOption');
+  if (shieldControl && heroOption) {
+    const host = selectedTarget === 'shield' ? heroOption : document.getElementById('shieldCardControls');
+    if (host && shieldControl.parentElement !== host) host.append(shieldControl);
+    heroOption.hidden = selectedTarget !== 'shield';
+  }
+
   document.querySelectorAll('[data-enhanced]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.getAttribute('data-enhanced') === String(Boolean(state.__enhanced))));
   });
-  document.getElementById('shieldType').value = String(state.__shield ?? 0);
-  document.getElementById('constructType').value = String(state.__construct ?? 0);
+  document.querySelectorAll('#shieldType [data-shield]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(Number(button.getAttribute('data-shield')) === (Number(state.__shield) || 0)));
+  });
   document.getElementById('activeChipCount').textContent = String(result.activeCount);
   return result;
 };
@@ -887,7 +913,6 @@ const toggleSource = (source) => {
   if (isActive(source, state)) {
     memory[source.id] = displayCount(source);
     state[stateKey(source)] = source.kind === 'stacks' ? 0 : false;
-    if (source.id === 'shield-damage-type') state.__shield = 0;
   } else if (source.kind === 'stacks') {
     const wanted = typeof memory[source.id] === 'number' ? memory[source.id] : source.stacks.initial;
     if (source.stacks.input) {
@@ -1198,6 +1223,7 @@ const bind = () => {
   });
 
   document.getElementById('targets').addEventListener('click', (event) => {
+    if (event.target.closest('[data-target-controls]')) return;
     const card = event.target.closest('[data-target]');
     if (card) selectTarget(card.getAttribute('data-target'));
   });
@@ -1218,14 +1244,10 @@ const bind = () => {
     updateAll();
   });
 
-  document.getElementById('shieldType').addEventListener('change', (event) => {
-    state.__shield = Number(event.target.value) || 0;
-    state['shield-damage-type'] = state.__shield > 0;
-    updateAll();
-  });
-
-  document.getElementById('constructType').addEventListener('change', (event) => {
-    state.__construct = Number(event.target.value) || 0;
+  document.getElementById('shieldType').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-shield]');
+    if (!button) return;
+    state.__shield = Number(button.getAttribute('data-shield')) || 0;
     updateAll();
   });
 

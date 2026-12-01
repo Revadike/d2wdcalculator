@@ -173,7 +173,7 @@ def main() -> None:
 
     # Feature chips.
     pill_font = load_font("semibold", px(18))
-    pills = [("Perks & traits", GOLD), ("Six combatant types", ACCENT_2), ("Shareable builds", ACCENT)]
+    pills = [("Perks & traits", GOLD), ("Eight combatant types", ACCENT_2), ("Shareable builds", ACCENT)]
     chrome = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     cdraw = ImageDraw.Draw(chrome)
     x = px(pad)

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Weapon Damage Calculator</title>
-    <meta name="description" content="A user-friendly Destiny 2 PvE weapon damage increase calculator: stack perks, origin traits, debuffs, buffs and surges with live totals against minors, majors, champions, bosses, shields and constructs.">
+    <meta name="description" content="A user-friendly Destiny 2 PvE weapon damage increase calculator: stack perks, origin traits, debuffs, buffs and surges with live totals against minors, majors, champions, bosses, vehicles, shields and constructs.">
     <meta name="author" content="Revadike">
     <meta name="theme-color" content="#07080d">
     <meta name="color-scheme" content="dark light">
@@ -25,14 +25,14 @@
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase with its ×4.28 multiplier and the six combatant types beside the title, plus perks, traits and shareable builds.">
+    <meta property="og:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase with its ×4.28 multiplier and the combatant target types beside the title, plus perks, traits and shareable builds.">
 
     <!-- X / Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Destiny 2 Weapon Damage Calculator">
     <meta name="twitter:description" content="Stack every source of PvE weapon damage increase and see exact totals for every combatant tier.">
     <meta name="twitter:image" content="https://revadike.github.io/d2wdcalculator/assets/og-image.png">
-    <meta name="twitter:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase with its ×4.28 multiplier and the six combatant types beside the title, plus perks, traits and shareable builds.">
+    <meta name="twitter:image:alt" content="Destiny 2 Weapon Damage Calculator card: a large +328% boss damage increase with its ×4.28 multiplier and the combatant target types beside the title, plus perks, traits and shareable builds.">
 
     <script type="application/ld+json">
       {
@@ -135,20 +135,18 @@
               <strong id="heroDamage">100</strong>
             </div>
           </div>
+          <div class="hero__target-option" id="heroTargetOption" hidden>
+            <div class="target-option target-option--inline" id="shieldControl">
+              <span id="shieldControlLabel">Damage</span>
+              <div class="seg seg--shield" id="shieldType" role="group" aria-labelledby="shieldControlLabel"></div>
+            </div>
+          </div>
         </div>
 
-        <h3 class="results__subhead">Other combatant types</h3>
+        <h3 class="results__subhead">Other target types</h3>
         <div class="targets" id="targets"></div>
 
         <div class="target-options">
-          <label class="target-option" for="shieldType">
-            <span>Shield element</span>
-            <select id="shieldType" class="select"></select>
-          </label>
-          <label class="target-option" for="constructType">
-            <span>Construct type</span>
-            <select id="constructType" class="select"></select>
-          </label>
           <div class="target-option target-option--wide">
             <span id="classFilterLabel">Class filter</span>
             <div class="classfilter" id="classFilter" role="group" aria-labelledby="classFilterLabel"></div>
@@ -216,23 +214,29 @@
           <p>
             Weaken, Radiant and Blessing of the Sky each have one card that active sources grant.
             Divinity's Vex Cage is a separate debuff, Expanding Abyss raises Weaken for Void
-            damage, and Well of Radiance's 25% overrides Radiant against Champions.
+            damage, and Well of Radiance's 25% overrides Radiant against Champions. Radiant is
+            20% against every other target.
           </p>
         </section>
         <section>
           <h3>Targets</h3>
           <p>
-            Bosses are the default view. Click a target card to promote it, and the other five
-            ranks keep their own totals.
+            Bosses are the default view. Click a target card to promote it, and the other seven
+            targets keep their own totals.
           </p>
           <p>
-            Weapons Stat points 0–100 apply to Minors and Majors, and 101–200 to Bosses only.
-            Champions & Minibosses, shields and constructs get none. Kinetic intrinsic, Vorpal,
-            Redirection and Deconstruct also differ by rank.
+            Weapons Stat points 0–100 apply to Minors, Majors and vehicles, and 101–200 to
+            Bosses, Champions and Minibosses. Weapons Stat against shields and constructs is
+            unconfirmed, so they get none here. Kinetic intrinsic, Vorpal, Redirection and
+            Deconstruct also differ by target.
           </p>
           <p>
-            Cards that only affect shields or constructs always show that rank, and the shield
-            element sets the matching-element bonus. Enhanced values are shown by default.
+            Vehicles are combatants; constructs are objects created in the field. Constructs cannot
+            be debuffed or marked, so debuff sources do not apply to them. Combatant shields are
+            elemental, so the shield setting chooses whether your damage is Kinetic, a non-matching
+            element or the matching element. Shield HP relative to health scales with the activity
+            power delta, so shield totals compare damage at the same delta. Enhanced values are
+            shown by default.
           </p>
         </section>
       </div>
