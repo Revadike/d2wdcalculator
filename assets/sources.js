@@ -2702,7 +2702,7 @@ export const SOURCES = [
     color: C.exotic,
     kind: 'stacks',
     stacks: { options: [1, 2, 3, 4, 5, 6, 7], labels: ['0s', '0.5s', '1s', '1.5s', '2s', '2.5s', '3s'], initial: 7, label: 'fall' },
-    bonus: stackPick([0, 0.0304, 0.0608, 0.0913, 0.1217, 0.1521, 0.1825]),
+    bonus: stackPick([0, 0.304, 0.608, 0.913, 1.217, 1.521, 1.825]),
   },
   {
     id: 'delicate-tomb',
@@ -2799,13 +2799,13 @@ export const SOURCES = [
     sub: "Exotic Weapons",
     name: 'Fighting Lion',
     note: 'Thin the Herd · shields only',
-    info: 'Direct hits deal 24.5% increased impact damage to Combatant Shields.',
+    info: 'Direct hits deal 25% increased impact damage to Combatant Shields.',
     detail: 'Shield damage only. The volatile detonation on direct hits is not included.',
     icon: pic('Fighting Lion'),
     color: C.exotic,
     kind: 'toggle',
     targets: SHIELDS_ONLY,
-    bonus: pick(0.245),
+    bonus: pick(0.25),
   },
   {
     id: 'final-warning',
@@ -3200,8 +3200,8 @@ export const SOURCES = [
     kind: 'toggle',
     targets: ['minor', 'major', 'vehicle', 'champion', 'miniboss', 'boss'],
     bonus: (_state, _count, target) => {
-      if (['champion', 'miniboss'].includes(target)) return 0.28;
-      return target === 'boss' ? 0.26 : 0.30;
+      if (['champion', 'miniboss'].includes(target)) return 2.8;
+      return target === 'boss' ? 2.6 : 3.0;
     },
   },
   {
@@ -3547,20 +3547,20 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Adaptive Munitions',
     note: 'Shield damage ramp',
-    info: 'Hits on Barrier or non-matching elemental shields ramp damage: 14% per hit up to 70% for Auto/Machine Gun/Pulse/Trace, 30.8% per hit up to 61.6% for Linear Fusions, 35% per hit up to 70% for Bows/Glaives/Hand Cannons/Scouts.',
+    info: 'Hits on Barrier or non-matching elemental shields ramp damage: 14% per hit up to 69.5% for Auto/Machine Gun/Pulse/Trace, 31% per hit up to 61.5% for Linear Fusions, 34.5% per hit up to 69.5% for Bows/Glaives/Hand Cannons/Scouts.',
     detail: 'The buff resets on a matching shield or unshielded hit. Select the number of shield hits.',
     icon: pic('Adaptive Munitions'),
     color: C.perk,
     kind: 'stacks',
     stacks: { input: { min: 1, max: 5, step: 1, label: 'hits' }, initial: 5 },
-    mode: { key: 'frame', options: ['rapid', 'lfr', 'precise'], labels: ['Auto/MG/Pulse/Trace (+14%/hit)', 'Linear Fusion (+30.8%/hit)', 'Bow/HC/Scout/Glaive (+35%/hit)'], initial: 0 },
+    mode: { key: 'frame', options: ['rapid', 'lfr', 'precise'], labels: ['Auto/MG/Pulse/Trace (+14%/hit)', 'Linear Fusion (+31%/hit)', 'Bow/HC/Scout/Glaive (+34.5%/hit)'], initial: 0 },
     targets: SHIELDS_ONLY,
     bonus: (state, count) => {
       const hits = Math.max(1, Math.min(5, Math.round(count)));
       const mode = Math.max(0, Math.min(2, Math.round(modeAt(state, 'adaptive-munitions'))));
-      if (mode === 1) return Math.min(0.616, 0.308 * hits);
-      if (mode === 2) return Math.min(0.70, 0.35 * hits);
-      return Math.min(0.70, 0.14 * hits);
+      if (mode === 1) return Math.min(0.615, 0.31 * hits);
+      if (mode === 2) return Math.min(0.695, 0.345 * hits);
+      return Math.min(0.695, 0.14 * hits);
     },
   },
   {
@@ -4909,6 +4909,20 @@ export const SOURCES = [
     color: C.activity,
     kind: 'toggle',
     bonus: pick(1.00),
+  },
+  {
+    id: 'hypercritical',
+    code: 'hyp',
+    cat: 'activity',
+    sub: "Boons",
+    name: 'Hypercritical',
+    note: 'Boon · weakspot damage',
+    info: 'Hypercritical grants 140% increased weakspot damage. Weakspot hits count even when they are not Precision Hits, so it works through elemental shields and on weapons without a precision multiplier.',
+    detail: "Does not work on Divinity's Precision Cage. Despite the description, it does not decrease damage.",
+    glyph: 'target',
+    color: C.activity,
+    kind: 'toggle',
+    bonus: pick(1.40),
   },
   {
     id: 'shot-caller',

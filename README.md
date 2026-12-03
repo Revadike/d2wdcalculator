@@ -58,9 +58,9 @@ Open the URL that `serve` prints. Any static file server works.
   It is an Empowering buff, so it only wins the slot when nothing stronger is active.
 - **Activity boons:** Full Throttle (1 % per stack, up to 100 %), Heavyweight
   (100 % Power), Shot Caller (20 % Special/Power), Air Superiority (30 % while
-  airborne), Slayer (15 %), Carousel of Pain (30 % matching rotating element)
-  and Focused Fire (20–40 % direct, with a splash penalty noted) multiply with
-  everything else.
+  airborne), Slayer (15 %), Hypercritical (140 % weakspot damage), Carousel of
+  Pain (30 % matching rotating element) and Focused Fire (20–40 % direct, with a
+  splash penalty noted) multiply with everything else.
 - **Melee:** melee bonuses are additive with each other, then multiply with the
   rest.
 - **Penalties:** Bipod is the one damage penalty in the model, a 25 % reduction
