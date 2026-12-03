@@ -86,7 +86,7 @@ Open the URL that `serve` prints. Any static file server works.
   Crystals, Wells). They cannot be debuffed or marked, so Weaken, Divinity,
   Particle Reconstruction, Expanding Abyss and other target-state effects do not
   apply to them. Vehicles are combatants and take those effects normally.
-- **Shield damage matchup:** elemental combatant shields take +100 % from non-matching
+- **Shield damage matchup:** elemental combatant shields take +80 % from non-matching
   elemental damage over Kinetic damage, and +200 % from matching elemental damage.
   The Damage chips apply this directly to the shield target; it is not a toggleable
   source. The shield-to-health ratio scales with the activity power delta, so shield

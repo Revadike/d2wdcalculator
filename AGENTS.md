@@ -314,9 +314,10 @@ strings and the README restate them.
   that requires a debuff such as Blind, Disorient, Scorch or Slow. Vehicles are combatants
   and take those effects.
 - **Shield damage matchup**: elemental combatant shields take Kinetic damage ×1,
-  non-matching elemental damage +100%, matching elemental damage +200%; shields only. The
-  shield-to-health ratio scales with the activity power delta, so the shield target is a
-  same-delta comparison, not a cross-difficulty total.
+  non-matching elemental damage +80%, matching elemental damage +200%; shields only. The
+  sheet's "50% over non-matching" clause conflicts with those figures, so the two explicit
+  multipliers win. The shield-to-health ratio scales with the activity power delta, so the
+  shield target is a same-delta comparison, not a cross-difficulty total.
 - **Armor sets**: five armor slots hold one exotic and four set pieces, so a build fits one
   4-piece bonus (which brings its own 2-piece bonus) or two 2-piece bonuses: `setBonusesEquipped`
   reports 2 in both cases and a lone 2-piece reports 1. Set bonuses are plain multiplicative

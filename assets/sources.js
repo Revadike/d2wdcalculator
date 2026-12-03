@@ -347,17 +347,22 @@ export const TARGETS = [
     id: 'shield',
     name: 'Combatant Shields',
     short: 'Shield',
-    note: 'Elemental combatant shields: matching elemental damage is 200% higher than Kinetic damage, and non-matching elemental damage is 100% higher. Precision damage is blocked and shields recharge after 5 seconds without hits (5.5 if broken). The shield-to-health ratio scales with the activity power delta, so shield totals compare damage at the same delta.',
+    note: 'Elemental combatant shields: matching elemental damage is 200% higher than Kinetic damage, and non-matching elemental damage is 80% higher. Precision damage is blocked and shields recharge after 5 seconds without hits (5.5 if broken). The shield-to-health ratio scales with the activity power delta, so shield totals compare damage at the same delta.',
   },
 ];
 
 export const TARGET_IDS = TARGETS.map((target) => target.id);
 export const TARGET_BY_ID = Object.fromEntries(TARGETS.map((target) => [target.id, target]));
 
-/** Shield damage matchups, relative to Kinetic damage. Matching and non-matching apply to elemental shields. */
+/**
+ * Shield damage matchups, relative to Kinetic damage. Matching and non-matching apply to
+ * elemental shields. The sheet lists 80% for non-matching and 200% for matching; its
+ * "50% over non-matching" clause conflicts with those figures, so the two explicit
+ * multipliers are used here.
+ */
 export const SHIELD_TYPES = [
   { id: 'kinetic', name: 'Kinetic', bonus: 0 },
-  { id: 'nonmatching', name: 'Non-matching', bonus: 1 },
+  { id: 'nonmatching', name: 'Non-matching', bonus: 0.8 },
   { id: 'matching', name: 'Matching', bonus: 2 },
 ];
 
