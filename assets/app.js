@@ -24,6 +24,7 @@ import {
   matchesClass,
   groupLeader,
   blockerOf,
+  missingRequirement,
   stacksIn,
   weakenTier,
   expandedWeaken,
@@ -529,6 +530,12 @@ const interactionChip = (source) => {
       : 'A 4-piece bonus needs <strong>4 pieces</strong>';
   }
   if (!isActive(source, state)) return '';
+  const missing = missingRequirement(source, state);
+  if (missing) return `Requires <strong>${esc(missing.name)}</strong>`;
+  if (source.id === 'darci-network-targeting') {
+    if (stacksIn(state, source.id) === 6) return 'Includes the <strong>+15%</strong> ally bestowal';
+    if (modeIndex(state, SOURCE_BY_ID.darci) !== 1) return 'Precision damage only';
+  }
   const target = theTarget();
   const only = source.targets ?? [];
   if (only.length === 1) return `${esc(TARGET_BY_ID[only[0]].name)} only`;

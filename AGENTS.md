@@ -50,6 +50,9 @@ node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),radiant
 # Häkke / Deconstruct by target: "0.2 0.35 0.4 0.4" enhanced (vehicle, construct, vehicle, construct)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),'hakke-breach-armaments':true,deconstruct:true};const h=m.SOURCE_BY_ID['hakke-breach-armaments'],d=m.SOURCE_BY_ID.deconstruct;console.log(m.valueAt(h,s,0,'vehicle'),m.valueAt(h,s,0,'construct'),m.valueAt(d,s,0,'vehicle'),m.valueAt(d,s,0,'construct'))})"
 
+# D.A.R.C.I.: "0.1835 0.5544 0.2 0.38 0 0.15" (Target Acquired bodyshot, precision, Networked x5, x5 + ally, x5 + ally without Target Acquired, x5 + ally in bodyshot mode)
+node -e "import('./assets/sources.js').then(m=>{const t=m.SOURCE_BY_ID.darci,n=m.SOURCE_BY_ID['darci-network-targeting'];const s={...m.defaults(),darci:true,'darci-network-targeting':6};const b={...s,[m.modeKey(t)]:0};const solo={...s,'darci-network-targeting':5};const off={...s,darci:false};console.log(m.valueAt(t,b,0,'boss'),m.valueAt(t,s,0,'boss'),m.valueAt(n,solo,5,'boss'),m.valueAt(n,s,6,'boss'),m.valueAt(n,off,6,'boss'),m.valueAt(n,b,6,'boss'))})"
+
 # Weaken + Expanding Abyss: "0.25 0.35 0.4"
 node -e "import('./assets/sources.js').then(m=>{for (const tier of [15,30,35]) {const s={...m.defaults(),weaken:tier,'expanding-abyss':true};console.log(m.compute(s).perTarget.boss.increase)}})"
 
@@ -241,6 +244,9 @@ Each `SOURCES` entry is a plain object:
   the matching `grantCard()` branch — never with per-buff copies of these helpers.
 - `modifierOnly: true` — the source displays a value but is skipped by `compute()`
   (`expanding-abyss`). Its `bonus` is for the card/dialog only.
+- `requires: [id]` — sources that cannot contribute unless another source is active
+  (`darci-network-targeting` needs `darci`). The `bonus` returns 0 when a requirement is
+  off and the card chip names the missing source (`Requires D.A.R.C.I. (Target Acquired)`).
 - `penalty: true` — the source lowers damage (`bipod`, −25%). Negative bonuses are allowed
   by `compute()` and the card is never dimmed as "zero".
 - `bossScale` — final multiplier applied to this source on Bosses (Lucky Pants and
@@ -306,6 +312,12 @@ strings and the README restate them.
 - **Redirection**: 33/66/100% at 1/2/3 stacks (enhanced 50/100); Majors, Champions,
   Minibosses, Bosses and vehicles only. Minors, shields and constructs do not take it.
 - **Deconstruct**: 40% to constructs and vehicles only.
+- **D.A.R.C.I.**: Target Acquired is 18.35% damage plus 31.34% precision damage, so
+  precision hits gain 55.4%. Networked Targeting needs Target Acquired, is precision-only,
+  and follows the compendium's 4 / 8 / 12 / 16 / 20% increased precision multiplier, shown
+  as the equivalent precision-damage increase. Do not substitute the older 2.8–15.9%
+  community table. Its x5 + ally state multiplies in the separate 15% bestowal for 38% on
+  precision hits.
 - **Häkke Breach Armaments**: 15% / 20% enhanced against vehicles; 30% / 35% enhanced
   against constructs. No construct-type selector.
 - **Constructs cannot be debuffed or marked.** Debuffs and state-dependent effects use
@@ -332,15 +344,17 @@ strings and the README restate them.
 - `bossScale` is applied to the source's factor after the bonus: `(1 + bonus) × scale`.
 - **Exotic weapon intrinsics:** one card per exotic weapon damage trait models that weapon's
   own bonus, so a build still uses one weapon; a weapon with two independent bonuses gets
-  two cards (Wolfsbane's nanite scaling and Assault Mode). Court's sheet puts this category in its own
+  two cards (Wolfsbane's nanite scaling and Assault Mode, D.A.R.C.I.'s Target Acquired and
+  Networked Targeting). Court's sheet puts this category in its own
   stack-with-everything bucket, so these cards have no `group`. Melee damage, including
   glaive melee, is out of scope: do not add cards for it. Sword damage is not melee damage:
   sword/axe weapon buffs stay in scope as weapon intrinsics. Fixed values use `pick`, ramps use
-  stacks, and ammo/shot/form switches use `mode`. Precision-only values (Roadborn, Target
-  Acquired, The Master) show the precision number in the card; faction bonuses stay plain
-  toggles; a buff that needs a target state (Taken, Blighted, Frozen, Suspended, Scorched,
-  marked, Arc-debuffed) uses `NO_CONSTRUCT`. Per-weapon values come from the DDC Exotic
-  Weapons tab.
+  stacks, and ammo/shot/form switches use `mode`. Precision-only values (Roadborn, The
+  Master) show the precision number in the card, while traits whose bodyshot and precision
+  values differ use a `mode` (Tarrabah, D.A.R.C.I.'s Target Acquired); faction bonuses stay
+  plain toggles; a buff that needs a target state (Taken, Blighted, Frozen, Suspended,
+  Scorched, marked, Arc-debuffed) uses `NO_CONSTRUCT`. Per-weapon values come from the DDC
+  Exotic Weapons tab.
 - Enhanced values are the compendium's `↑` values; base values are the unmarked numbers.
   The toggle is global.
 - `compute()` must keep every value finite and never below −100%; a huge stacked build can

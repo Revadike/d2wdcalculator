@@ -97,11 +97,11 @@ Open the URL that `serve` prints. Any static file server works.
   like any other source and do not share a highest-only group. Primary Honing reads the
   Weapons Stat card, and Wrecker only counts Kinetic damage.
 - **Exotic weapon intrinsics:** each card is that weapon's own damage trait, so a build
-  still uses one weapon. Precision-only values (Roadborn, Target Acquired, The Master) show
-  the precision number; faction bonuses (Cabal, Vex, Fallen, Scorn, Taken) are toggles; and
-  buffs that need a target state (Blighted, Frozen, Suspended, Scorched, marked or
-  Arc-debuffed) do not apply to constructs. Melee damage, including glaive melee, is out of
-  scope.
+  still uses one weapon. Precision-only values (Roadborn, The Master) show the precision
+  number, bodyshot/precision traits (Tarrabah, D.A.R.C.I.'s Target Acquired) use a switch,
+  faction bonuses (Cabal, Vex, Fallen, Scorn, Taken) are toggles; and buffs that need a
+  target state (Blighted, Frozen, Suspended, Scorched, marked or Arc-debuffed) do not apply
+  to constructs. Melee damage, including glaive melee, is out of scope.
 - **Enhanced values** are the compendium's `↑` values. Switch to Base to compare.
 
 The infographic's Example 1 is the end-to-end test: Explosive Light (RL 25 %) ×
