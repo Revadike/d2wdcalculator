@@ -2683,27 +2683,39 @@ export const SOURCES = [
     bonus: pick(0.20),
   },
   {
+    id: 'darci-ally-bestowal',
+    code: 'dab',
+    cat: 'intrinsics',
+    sub: "Exotic Weapons",
+    name: 'D.A.R.C.I. (Ally Bestowal)',
+    note: 'DARCI only · x5 bestowal',
+    info: 'Bestowing five Networked Targeting stacks on an ally grants the D.A.R.C.I. user 15% increased damage.',
+    detail: 'DARCI only; the ally does not receive it. Needs Target Acquired and Networked Targeting at x5, plus a teammate with a non-Exotic Sniper Rifle to receive the stacks. Applies to bodyshots and precision hits. Whether the 15% multiplies rather than adds to the stack bonus is unconfirmed.',
+    icon: pic('D.A.R.C.I.'),
+    color: C.exotic,
+    kind: 'toggle',
+    bonus: (state) => (
+      isActive(SOURCE_BY_ID.darci, state) && stacksIn(state, 'darci-network-targeting') >= 5 ? 0.15 : 0
+    ),
+  },
+  {
     id: 'darci-network-targeting',
     code: 'ntg',
     cat: 'intrinsics',
     sub: "Exotic Weapons",
     name: 'D.A.R.C.I. (Networked Targeting)',
-    note: 'Catalyst precision stacks',
-    info: 'While Target Acquired is active, hits grant Networked Targeting for 10.5 seconds, up to 5 stacks: 4% / 8% / 12% / 16% / 20% increased precision multiplier.',
-    detail: 'Requires the D.A.R.C.I. Catalyst, and only stacks while Target Acquired is active. Precision damage only, so bodyshot damage is unchanged; the compendium\'s precision-multiplier gain is the same percentage of precision damage. Stacks last 10.5 seconds, reach the wielder and allies with non-Exotic Sniper Rifles within 15 metres, and also grant up to +75 Range/Stability, +50 Handling/Reload, 0.5× ADS duration and 50% flinch resistance; the catalyst passively grants +20 Stability. Granting the 5th stack to an ally adds 15% D.A.R.C.I. damage, which applies to bodyshots too; x5 + ally combines the two as 20% × 1.15 for 38% precision damage, and whether the 15% multiplies rather than adds is unconfirmed. A whole damage phase averages lower because the stacks take time to build.',
+    note: 'Team precision buff',
+    info: 'Hits by a D.A.R.C.I. user while Target Acquired is active grant Networked Targeting to them and nearby allies with non-Exotic Sniper Rifles for 10.5 seconds, up to 5 stacks: 4% / 8% / 12% / 16% / 20% increased precision multiplier.',
+    detail: 'Source: the D.A.R.C.I. Catalyst. Use this card as the D.A.R.C.I. user (who also receives it) or as an ally with a non-Exotic Sniper Rifle receiving it. Precision damage only, so bodyshot damage is unchanged; the compendium\'s precision-multiplier gain is the same percentage of precision damage. The stacks also grant up to +75 Range/Stability, +50 Handling/Reload, 0.5× ADS duration and 50% flinch resistance, and the catalyst passively grants +20 Stability. The DARCI-only 15% for bestowing x5 is the separate Ally Bestowal card. A whole damage phase averages lower because the stacks take time to build.',
     icon: pic('D.A.R.C.I.'),
     color: C.exotic,
-    requires: ['darci'],
     kind: 'stacks',
-    stacks: { options: [1, 2, 3, 4, 5, 6], labels: ['x1', 'x2', 'x3', 'x4', 'x5', 'x5 + ally'], initial: 5, label: 'stacks' },
+    stacks: { options: [1, 2, 3, 4, 5], labels: ['x1', 'x2', 'x3', 'x4', 'x5'], initial: 5, label: 'stacks' },
     bonus: (state, count) => {
-      if (!isActive(SOURCE_BY_ID.darci, state)) return 0;
-      const stacks = Math.max(0, Math.min(6, Math.round(count)));
-      const multiplier = [0.04, 0.08, 0.12, 0.16, 0.20][Math.min(stacks, 5) - 1] ?? 0;
-      const ally = stacks === 6 ? 0.15 : 0;
-      // The bestowal 15% is a general damage buff; the stacks are precision-only.
-      const total = modeIs(state, 'darci', 1) ? (1 + multiplier) * (1 + ally) - 1 : ally;
-      return Math.round(total * 1e6) / 1e6;
+      const stacks = Math.max(0, Math.min(5, Math.round(count)));
+      const multiplier = [0.04, 0.08, 0.12, 0.16, 0.20][stacks - 1] ?? 0;
+      // An ally always hits for precision; a DARCI user in Bodyshot mode gets nothing from the stacks.
+      return !isActive(SOURCE_BY_ID.darci, state) || modeIs(state, 'darci', 1) ? multiplier : 0;
     },
   },
   {
@@ -2713,8 +2725,8 @@ export const SOURCES = [
     sub: "Exotic Weapons",
     name: 'D.A.R.C.I. (Target Acquired)',
     note: 'Personal Assistant while aimed',
-    info: 'Aiming at an enemy for 0.5 seconds while scoped highlights it and grants Target Acquired: 18.35% increased damage and 31.34% increased precision damage.',
-    detail: 'The precision bonus multiplies with the damage bonus, so precision hits gain 55.4% in total. Also grants +40 aim assist, -50% recoil and accuracy cone size, and 50% flinch resistance, and hits while it is active inflict Jolt. The highlight persists 1 second off-target and only reaches 150 metres. Networked Targeting cannot stack without it.',
+    info: 'DARCI\'s own buff: aiming at an enemy for 0.5 seconds while scoped highlights it and grants Target Acquired — 18.35% increased damage and 31.34% increased precision damage.',
+    detail: 'Applies to D.A.R.C.I. only; allies do not receive it. The precision bonus multiplies with the damage bonus, so precision hits gain 55.4% in total. Also grants +40 aim assist, -50% recoil and accuracy cone size, and 50% flinch resistance, and hits while it is active inflict Jolt. The highlight persists 1 second off-target and only reaches 150 metres. A D.A.R.C.I. user cannot stack Networked Targeting without it.',
     icon: pic('D.A.R.C.I.'),
     color: C.exotic,
     kind: 'toggle',
@@ -5212,11 +5224,6 @@ export const isBlocked = (source, state) => {
   if (source.id === 'particle-reconstruction') return particleBlocked(state);
   return Boolean(source.blockedBy?.some((id) => isActive(SOURCE_BY_ID[id], state)));
 };
-
-/** The first source this one requires that is not active, if any. */
-export const missingRequirement = (source, state) => (source.requires ?? [])
-  .map((id) => SOURCE_BY_ID[id])
-  .find((required) => required && !isActive(required, state)) ?? null;
 
 /** The active source that suppresses this one, if any. */
 export const blockerOf = (source, state) => {
