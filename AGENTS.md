@@ -32,7 +32,7 @@ There is no framework, bundler, package dependency or runtime build step:
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke: "294 sources | boss 0"
+# Whole-model smoke: "296 sources | boss 0"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | boss',r.perTarget.boss.increase)})"
 
 # Infographic Example 1: 3.27833984375 (+327.8%, ×4.28)
@@ -40,6 +40,9 @@ node -e "import('./assets/sources.js').then(m=>{const s=m.defaults();s['explosiv
 
 # Vorpal by target and ammo: "0 0.2"
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),'vorpal-weapon':true};console.log(m.valueAt(m.SOURCE_BY_ID['vorpal-weapon'],s,0,'minor'),m.valueAt(m.SOURCE_BY_ID['vorpal-weapon'],s,0,'boss'))})"
+
+# Moebius Quiver bow ramp: "1.5 0.75 0.75" (bow max, crossbow max, bow halfway)
+node -e "import('./assets/sources.js').then(m=>{const q=m.SOURCE_BY_ID['moebius-quiver'];const s={...m.defaults(),'moebius-quiver':3000};const x={...s,[m.modeKey(q)]:1};const h={...s,'moebius-quiver':1500};console.log(m.valueAt(q,s,3000,'boss'),m.valueAt(q,x,3000,'boss'),m.valueAt(q,h,1500,'boss'))})"
 
 # Weapons Stat 200: "0.15 0.15 0.15 0.15 0.15" (minors, bosses, champions, minibosses, vehicles)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),'weapons-stat':200};console.log(m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'minor'),m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'boss'),m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'champion'),m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'miniboss'),m.valueAt(m.SOURCE_BY_ID['weapons-stat'],s,200,'vehicle'))})"
@@ -68,7 +71,7 @@ node -e "import('./assets/sources.js').then(m=>{const a={...m.defaults(),'ember-
 # Share-codec round trip (prints the token and the restored boss total)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),__enhanced:false,__shield:2,'weapons-stat':150,'vorpal-weapon':true};s[m.modeKey(m.SOURCE_BY_ID['vorpal-weapon'])]=1;const t=m.encodeShare(s);const b=m.decodeShare(t);console.log(t,b['vorpal-weapon'],b.__shield,m.compute(b).perTarget.boss.increase.toFixed(3))})"
 
-# Source well-formedness: "ok 294" (id, code, colour, icon|glyph, category, kind)
+# Source well-formedness: "ok 296" (id, code, colour, icon|glyph, category, kind)
 node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(s.id&&s.code&&s.name&&m.CATEGORY_BY_ID[s.cat]&&['toggle','stacks','stat'].includes(s.kind)&&(s.icon||s.glyph)));console.log(bad.length?'BAD '+bad.map(s=>s.id):'ok '+m.SOURCES.length)})"
 
 # Armor pieces: "false true 0.33 2" (Promised trimmed, Wildwood kept, its minor total with Iron Battalion, Wrecker on shields)
@@ -320,6 +323,10 @@ strings and the README restate them.
   precision hits.
 - **Häkke Breach Armaments**: 15% / 20% enhanced against vehicles; 30% / 35% enhanced
   against constructs. No construct-type selector.
+- **Moebius Quiver**: while the Super is active, damage dealt linearly ramps Bow weapon
+  damage from 0 to 150% at about 3,000 damage (Heavy Crossbows 0–75%). It is a plain
+  Amplification Modifier card with no group, so it stacks with surges and Empowering
+  buffs; `moebius-tether` is only the Super's separate 30% Weaken.
 - **Constructs cannot be debuffed or marked.** Debuffs and state-dependent effects use
   `NO_CONSTRUCT`: Weaken, Divinity, Particle Reconstruction, Expanding Abyss, Enhanced
   Scanner Augment (also restricted to Minibosses/Bosses), knockback/mark effects, and everything
@@ -441,6 +448,9 @@ strings and the README restate them.
 - Surge providers (`surgeGrant`) sit in their source sub-section (Exotic Armor or Artifact
   Perks), not with the generic card. The generic `weapon-surge` card is the only `surge`
   group contributor.
+- The Moebius Quiver Super has two separate cards: `moebius-tether` is its 30% Weaken,
+  while `moebius-quiver` is the stacking 0–150% Bow damage ramp (Heavy Crossbows 0–75%).
+  Do not fold the ramp into the Weaken card or give it a stacking group.
 - Radiant providers (`radiant: true`) have no `group` and no `bonus`: do not give them their
   own percentage. The generic `radiant` card is the only `empowering` group contributor for
   the buff, keeps itself active while a provider is on, and refuses to toggle off

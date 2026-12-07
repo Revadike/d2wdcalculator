@@ -89,6 +89,7 @@ export const PIC = {
   Divinity: icon('c6aa03536fd68b5fca5ad6b83ea0cf1e.jpg'),
   Fafnir: icon('b91b241c65b5743e4ac89ba77fda551b.jpg'),
   'Moebius Tether': icon('986e8f2dd0699371d605a331bb63742a.png'),
+  'Moebius Quiver': icon('986e8f2dd0699371d605a331bb63742a.png'),
   'Deadfall Tether': icon('61feac4f1271ba6cecc29cc50e20ab5a.png'),
   'Expanding Abyss': icon('f2a75f5858c1e49244972e97362d5c80.png'),
   'Path of Burning Steps': icon('7864518a9a8ab7c352d7a7e4c81e2e52.jpg'),
@@ -542,7 +543,7 @@ export const SOURCES = [
     name: 'Moebius Tether',
     note: 'Void Hunter Super',
     info: 'Moebius Quiver anchors apply a 30% Weaken on connect.',
-    detail: 'Overrides other Weakens and cannot be extended by them. Deadfall Tether is the stronger 35% version.',
+    detail: 'Overrides other Weakens and cannot be extended by them. Deadfall Tether is the stronger 35% version. The Super also ramps Bow damage; see the Moebius Quiver card.',
     icon: pic('Moebius Tether'),
     color: C.debuff,
     kind: 'toggle',
@@ -1799,6 +1800,26 @@ export const SOURCES = [
       if (target === 'minor' || target === 'major' || target === 'vehicle') return rate * Math.min(stat, 100);
       if (target === 'boss' || target === 'champion' || target === 'miniboss') return rate * Math.max(0, stat - 100);
       return 0;
+    },
+  },
+  {
+    id: 'moebius-quiver',
+    code: 'mq',
+    cat: 'amplification',
+    sub: "Abilities",
+    name: 'Moebius Quiver',
+    note: 'Void Hunter Super · Bow damage ramp',
+    info: 'While Shadowshot: Moebius Quiver is active, dealing damage linearly increases Bow weapon damage, up to 150% after about 3,000 damage. Heavy Crossbows gain up to 75%.',
+    detail: 'Applies to Bow-type weapons only. The ramp tracks actual damage dealt while the Super is active and ignores the activity power delta. It stacks with surges, Empowering buffs and other weapon damage bonuses. Enter the damage dealt so far; the Moebius Anchor damage bonus is not modelled.',
+    icon: pic('Moebius Quiver'),
+    color: C.amp,
+    kind: 'stacks',
+    classes: ['hunter'],
+    stacks: { input: { min: 0, max: 3000, step: 100, label: 'damage dealt' }, initial: 3000 },
+    mode: { key: 'weapon', options: ['bow', 'crossbow'], labels: ['Bow', 'Heavy Crossbow'], initial: 0 },
+    bonus: (state, count) => {
+      const dealt = Math.max(0, Math.min(3000, Number(count) || 0));
+      return (dealt / 3000) * (modeIs(state, 'moebius-quiver', 1) ? 0.75 : 1.5);
     },
   },
   {
