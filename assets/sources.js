@@ -3610,20 +3610,19 @@ export const SOURCES = [
     sub: "Weapon Perks",
     name: 'Adaptive Munitions',
     note: 'Shield damage ramp',
-    info: 'Hits on Barrier or non-matching elemental shields ramp damage: 14% per hit up to 69.5% for Auto/Machine Gun/Pulse/Trace, 31% per hit up to 61.5% for Linear Fusions, 34.5% per hit up to 69.5% for Bows/Glaives/Hand Cannons/Scouts.',
+    info: 'Hits on Barrier or non-matching elemental shields ramp damage: 10% per hit up to 50% for Auto Rifles, Fusion Rifles, Machine Guns, Pulse Rifles, Sidearms, Shotguns, SMGs and Trace Rifles; 25% per hit up to 50% for Bows, Glaives, Hand Cannons, Linear Fusion Rifles, Scout Rifles, Snipers and Swords. Enhanced: 14% or 35% per hit, up to 70%.',
     detail: 'The buff resets on a matching shield or unshielded hit. Select the number of shield hits.',
     icon: pic('Adaptive Munitions'),
     color: C.perk,
     kind: 'stacks',
     stacks: { input: { min: 1, max: 5, step: 1, label: 'hits' }, initial: 5 },
-    mode: { key: 'frame', options: ['rapid', 'lfr', 'precise'], labels: ['Auto/MG/Pulse/Trace (+14%/hit)', 'Linear Fusion (+31%/hit)', 'Bow/HC/Scout/Glaive (+34.5%/hit)'], initial: 0 },
+    mode: { key: 'frame', options: ['rapid', 'precise'], labels: ['Rapid (5 hits to max)', 'Precise (2 hits to max)'], initial: 0 },
     targets: SHIELDS_ONLY,
-    bonus: (state, count) => {
+    bonus: (state, count, _target, enhanced) => {
       const hits = Math.max(1, Math.min(5, Math.round(count)));
-      const mode = Math.max(0, Math.min(2, Math.round(modeAt(state, 'adaptive-munitions'))));
-      if (mode === 1) return Math.min(0.615, 0.31 * hits);
-      if (mode === 2) return Math.min(0.695, 0.345 * hits);
-      return Math.min(0.695, 0.14 * hits);
+      const precise = modeIs(state, 'adaptive-munitions', 1);
+      const perHit = precise ? (enhanced ? 0.35 : 0.25) : (enhanced ? 0.14 : 0.10);
+      return Math.min(enhanced ? 0.70 : 0.50, perHit * hits);
     },
   },
   {
@@ -4825,13 +4824,13 @@ export const SOURCES = [
     sub: "Origin Traits",
     name: 'Nail, Meet Hammer',
     note: 'Shield damage',
-    info: 'Passively deals 8% increased damage against combatant shields.',
+    info: 'Passively deals 10% increased damage against combatant shields.',
     detail: 'Breaking a shield grants ammo progress.',
     icon: pic('Nail, Meet Hammer'),
     color: C.origin,
     kind: 'toggle',
     targets: SHIELDS_ONLY,
-    bonus: pick(0.08),
+    bonus: pick(0.10),
   },
   {
     id: 'photoinhibition',
@@ -4895,6 +4894,20 @@ export const SOURCES = [
     kind: 'toggle',
     group: 'activity',
     bonus: pick(0.25),
+  },
+  {
+    id: 'close-combat-tradeoff',
+    code: 'cct',
+    cat: 'activity',
+    sub: "Activity Modifiers",
+    name: 'Close Combat Trade-Off',
+    note: 'Tradeoff · within 10 m',
+    info: 'Damage to combatants within 10 metres is increased by 30%; damage to combatants outside that range is decreased by 30%.',
+    detail: 'Only the bonus is modelled: enable it when you fight inside 10 metres. The same modifier lowers your damage outside the range.',
+    glyph: 'activity',
+    color: C.activity,
+    kind: 'toggle',
+    bonus: pick(0.30),
   },
   {
     id: 'air-superiority',

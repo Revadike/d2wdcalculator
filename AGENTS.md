@@ -32,7 +32,7 @@ There is no framework, bundler, package dependency or runtime build step:
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke: "296 sources | boss 0"
+# Whole-model smoke: "298 sources | boss 0"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | boss',r.perTarget.boss.increase)})"
 
 # Infographic Example 1: 3.27833984375 (+327.8%, ×4.28)
@@ -71,7 +71,7 @@ node -e "import('./assets/sources.js').then(m=>{const a={...m.defaults(),'ember-
 # Share-codec round trip (prints the token and the restored boss total)
 node -e "import('./assets/sources.js').then(m=>{const s={...m.defaults(),__enhanced:false,__shield:2,'weapons-stat':150,'vorpal-weapon':true};s[m.modeKey(m.SOURCE_BY_ID['vorpal-weapon'])]=1;const t=m.encodeShare(s);const b=m.decodeShare(t);console.log(t,b['vorpal-weapon'],b.__shield,m.compute(b).perTarget.boss.increase.toFixed(3))})"
 
-# Source well-formedness: "ok 297" (id, code, colour, icon|glyph, category, kind)
+# Source well-formedness: "ok 298" (id, code, colour, icon|glyph, category, kind)
 node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(s.id&&s.code&&s.name&&m.CATEGORY_BY_ID[s.cat]&&['toggle','stacks','stat'].includes(s.kind)&&(s.icon||s.glyph)));console.log(bad.length?'BAD '+bad.map(s=>s.id):'ok '+m.SOURCES.length)})"
 
 # Armor pieces: "false true 0.33 2" (Promised trimmed, Wildwood kept, its minor total with Iron Battalion, Wrecker on shields)
@@ -298,8 +298,9 @@ strings and the README restate them.
   `Granted by X`). It shares the `empowering` group, so Empowering buffs stay highest-only
   with Radiant, Well of Radiance and the rest.
 - **Activity boons**: Full Throttle, Heavyweight, Shot Caller, Air Superiority, Slayer,
-  Hypercritical, Carousel of Pain and Focused Fire are default-group multiplicative
-  modifiers, not `activity`-group sources.
+  Hypercritical, Carousel of Pain, Focused Fire and Close Combat Trade-Off are default-group
+  multiplicative modifiers, not `activity`-group sources. Their penalties (Focused Fire's
+  splash reduction, Close Combat Trade-Off's outside-10-m decrease) are not modelled.
 - `melee` bonuses add together, then multiply with the rest.
 - **Weapons Stat**: Primary/Special `0.15% × stat`, Heavy `0.10% × stat`.
   - Minors/Majors/Vehicles: `min(stat, 100)`.
